@@ -567,6 +567,25 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+          <div className="flex flex-col gap-1.5 pl-1">
+            <RadioGroup
+              label="Status Pembayaran"
+              value={paymentStatus}
+              onValueChange={(val) => {
+                const nextStatus = val as "UNPAID" | "PAID";
+                setPaymentStatus(nextStatus);
+                if (nextStatus === "UNPAID") setPaymentMethodId("");
+              }}
+              orientation="horizontal"
+              classNames={{
+                label: "text-small text-default-500",
+              }}
+            >
+              <Radio value="UNPAID">Belum Lunas</Radio>
+              <Radio value="PAID">Lunas</Radio>
+            </RadioGroup>
+          </div>
+
           <Select
             label="Metode Pembayaran"
             placeholder={
@@ -596,25 +615,6 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
               </SelectItem>
             ))}
           </Select>
-
-          <div className="flex flex-col gap-1.5 pl-1">
-            <RadioGroup
-              label="Status Pembayaran"
-              value={paymentStatus}
-              onValueChange={(val) => {
-                const nextStatus = val as "UNPAID" | "PAID";
-                setPaymentStatus(nextStatus);
-                if (nextStatus === "UNPAID") setPaymentMethodId("");
-              }}
-              orientation="horizontal"
-              classNames={{
-                label: "text-small text-default-500",
-              }}
-            >
-              <Radio value="UNPAID">Belum Lunas</Radio>
-              <Radio value="PAID">Lunas</Radio>
-            </RadioGroup>
-          </div>
         </div>
 
         <Input
