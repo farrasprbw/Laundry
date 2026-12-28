@@ -17,7 +17,7 @@ import {
   AutocompleteItem,
   Checkbox,
 } from "@nextui-org/react";
-import { Trash2, Plus, Percent } from "lucide-react";
+import { Trash2, Plus, Minus, Percent } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import apiClient from "../../lib/api-client";
 
@@ -390,8 +390,20 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
             const selectedCategory = categories.find(
               (c) => c.id === item.categoryId,
             );
+            const quantityStep = selectedCategory?.unit === "kg" ? 0.5 : 1;
+            const adjustQuantity = (delta: number) => {
+              const current = Number(item.quantity) || 0;
+              const next = Math.max(
+                quantityStep,
+                Math.round((current + delta) * 10) / 10,
+              );
+              updateItem(index, "quantity", String(next));
+            };
             return (
-              <div key={index} className="flex gap-2 items-start">
+              <div
+                key={index}
+                className="flex flex-col gap-2 sm:flex-row sm:items-start"
+              >
                 <Select
                   label="Layanan"
                   placeholder="Pilih layanan..."
@@ -401,7 +413,12 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
                   }
                   isLoading={isLoadingCategories}
                   variant="bordered"
-                  className="flex-1"
+                  className="w-full min-w-0 flex-1"
+                  classNames={{
+                    mainWrapper: "min-w-0 w-full",
+                    trigger: "min-w-0",
+                    value: "truncate",
+                  }}
                 >
                   {categories.map((c) => (
                     <SelectItem
@@ -415,29 +432,54 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
                   ))}
                 </Select>
 
-                <Input
-                  type="number"
-                  label={`Jumlah ${selectedCategory ? `(${selectedCategory.unit})` : ""}`}
-                  placeholder="0"
-                  step="0.1"
-                  min="0.1"
-                  value={item.quantity}
-                  onChange={(e) =>
-                    updateItem(index, "quantity", e.target.value)
-                  }
-                  variant="bordered"
-                  className="w-32"
-                />
+                <div className="flex w-full items-stretch gap-2 sm:w-auto">
+                  <Button
+                    isIconOnly
+                    variant="bordered"
+                    aria-label="Kurangi jumlah"
+                    onPress={() => adjustQuantity(-quantityStep)}
+                    className="h-14 w-14 shrink-0"
+                  >
+                    <Minus className="h-6 w-6" />
+                  </Button>
+                  <Input
+                    type="number"
+                    inputMode="decimal"
+                    label={`Jumlah ${selectedCategory ? `(${selectedCategory.unit})` : ""}`}
+                    placeholder="0"
+                    step="0.1"
+                    min="0.1"
+                    value={item.quantity}
+                    onChange={(e) =>
+                      updateItem(index, "quantity", e.target.value)
+                    }
+                    variant="bordered"
+                    className="min-w-0 flex-1 sm:w-32 sm:flex-none"
+                    classNames={{
+                      input: "text-center text-lg font-semibold",
+                    }}
+                  />
+                  <Button
+                    isIconOnly
+                    variant="bordered"
+                    aria-label="Tambah jumlah"
+                    onPress={() => adjustQuantity(quantityStep)}
+                    className="h-14 w-14 shrink-0"
+                  >
+                    <Plus className="h-6 w-6" />
+                  </Button>
+                </div>
 
                 {items.length > 1 && (
                   <Button
                     isIconOnly
                     color="danger"
                     variant="light"
+                    aria-label="Hapus layanan"
                     onPress={() => removeItem(index)}
-                    className="mt-2"
+                    className="h-12 w-12 shrink-0 self-end sm:mt-1 sm:self-auto"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="h-5 w-5" />
                   </Button>
                 )}
               </div>
