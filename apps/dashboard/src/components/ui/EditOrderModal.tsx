@@ -21,6 +21,10 @@ import {
   parseQuantity,
   sanitizeQuantityInput,
 } from "../../lib/quantity";
+import {
+  isLegacyUnpaidMethod,
+  selectablePaymentMethods,
+} from "../../lib/payment-method";
 
 interface EditOrderModalProps {
   isOpen: boolean;
@@ -64,7 +68,14 @@ export function EditOrderModal({
         setItems([{ categoryId: "", quantity: "" }]);
       }
       setNotes(order.notes || "");
-      setPaymentMethodId(order.paymentMethodId || "");
+      // Legacy unpaid orders may still point at the "Belum Bayar"
+      // pseudo-method; show no method instead and clear it on save.
+      setPaymentMethodId(
+        order.paymentStatus === "PAID" &&
+          !isLegacyUnpaidMethod(order.paymentMethod)
+          ? order.paymentMethodId || ""
+          : ""
+      );
       setPaymentStatus(order.paymentStatus || "UNPAID");
       setParfume(order.parfume || "");
       setDiscount(order.discount ? String(order.discount) : "");
@@ -72,7 +83,18 @@ export function EditOrderModal({
   }, [isOpen, order]);
 
   const categories = categoriesData || [];
-  const paymentMethods = paymentMethodsData || [];
+  const paymentMethods = (() => {
+    const selectable = selectablePaymentMethods(paymentMethodsData || []);
+    // Keep a legitimately selected real method visible even if it has
+    // since been deactivated, so the current value is not hidden.
+    const selected = (paymentMethodsData || []).find(
+      (pm) =>
+        pm.id === paymentMethodId &&
+        !isLegacyUnpaidMethod(pm) &&
+        !selectable.some((s) => s.id === pm.id)
+    );
+    return selected ? [...selectable, selected] : selectable;
+  })();
 
   const subtotal = items.reduce((acc, item) => {
     const category = categories.find((c) => c.id === item.categoryId);
@@ -87,12 +109,13 @@ export function EditOrderModal({
 
   const isFormIncomplete =
     items.some((i) => !i.categoryId || !isValidQuantity(i.quantity)) ||
+    (paymentStatus === "PAID" && !paymentMethodId) ||
     !paymentStatus;
 
   const handleSubmit = () => {
     if (!order || isFormIncomplete) {
       showAlert(
-        "Mohon lengkapi data wajib (Layanan, Jumlah, Status Pembayaran) dengan benar.",
+        "Mohon lengkapi data wajib (Layanan, Jumlah, Status Pembayaran, dan Metode Pembayaran jika lunas) dengan benar.",
         "warning"
       );
       return;
@@ -103,7 +126,8 @@ export function EditOrderModal({
         id: order.id,
         items: items.map(i => ({ categoryId: i.categoryId, quantity: parseQuantity(i.quantity) ?? 0 })),
         notes: notes || undefined,
-        paymentMethodId: paymentMethodId || undefined,
+        paymentMethodId:
+          paymentStatus === "PAID" ? paymentMethodId || null : null,
         paymentStatus,
         discount: currentDiscount,
         parfume: parfume || undefined,
@@ -253,28 +277,43 @@ export function EditOrderModal({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
           <Select
             label="Metode Pembayaran"
-            placeholder="Pilih Metode"
-            selectedKeys={paymentMethodId ? [paymentMethodId] : []}
+            placeholder={
+              paymentStatus === "PAID"
+                ? "Pilih Metode"
+                : "Tidak perlu — belum lunas"
+            }
+            description={
+              paymentStatus === "PAID"
+                ? "Wajib dipilih karena order lunas"
+                : "Pilih Lunas dulu jika sudah dibayar"
+            }
+            selectedKeys={
+              paymentStatus === "PAID" && paymentMethodId
+                ? [paymentMethodId]
+                : []
+            }
             onChange={(e) => setPaymentMethodId(e.target.value)}
             isLoading={isLoadingPM}
+            isDisabled={paymentStatus !== "PAID"}
+            isRequired={paymentStatus === "PAID"}
             variant="bordered"
           >
-            {paymentMethods
-              .filter((pm) => pm.isActive || pm.id === order.paymentMethodId)
-              .map((pm) => (
-                <SelectItem key={pm.id} value={pm.id} textValue={pm.name}>
-                  {pm.name}
-                </SelectItem>
-              ))}
+            {paymentMethods.map((pm) => (
+              <SelectItem key={pm.id} value={pm.id} textValue={pm.name}>
+                {pm.isActive ? pm.name : `${pm.name} (tidak aktif)`}
+              </SelectItem>
+            ))}
           </Select>
 
           <div className="flex flex-col gap-1.5 pl-1">
             <RadioGroup
               label="Status Pembayaran"
               value={paymentStatus}
-              onValueChange={(val) =>
-                setPaymentStatus(val as "UNPAID" | "PAID")
-              }
+              onValueChange={(val) => {
+                const nextStatus = val as "UNPAID" | "PAID";
+                setPaymentStatus(nextStatus);
+                if (nextStatus === "UNPAID") setPaymentMethodId("");
+              }}
               orientation="horizontal"
               classNames={{
                 label: "text-small text-default-500",

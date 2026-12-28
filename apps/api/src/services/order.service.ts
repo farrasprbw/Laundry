@@ -23,7 +23,7 @@ interface CreateOrderInput {
   customerId: string;
   items: { categoryId: string; quantity: number }[];
   notes?: string;
-  paymentMethodId?: string;
+  paymentMethodId?: string | null;
   paymentStatus?: string;
   discount?: number;
   promotionId?: string;
@@ -52,6 +52,58 @@ function branchScopeCondition(scope?: OrderBranchScope): SQL | undefined {
     return or(eq(orders.branchId, scope.branchId), isNull(orders.branchId));
   }
   return eq(orders.branchId, scope.branchId);
+}
+
+type PaymentStatus = "UNPAID" | "PAID";
+
+function normalizePaymentStatus(
+  paymentStatus: string | undefined,
+  fallback: PaymentStatus = "UNPAID"
+): PaymentStatus {
+  const status = paymentStatus ?? fallback;
+  if (status !== "UNPAID" && status !== "PAID") {
+    throw new Error("Status pembayaran tidak valid");
+  }
+  return status;
+}
+
+function isLegacyUnpaidMethodName(name: string): boolean {
+  return name.trim().toLowerCase() === "belum bayar";
+}
+
+/**
+ * Resolve the payment method that may be stored for an order.
+ * PAID orders must use a real, active method; the legacy "Belum Bayar"
+ * pseudo-method is rejected. UNPAID orders never store a method, so any
+ * legacy value sent by an old client is dropped to null.
+ */
+async function resolveStoredPaymentMethodId(
+  paymentStatus: PaymentStatus,
+  paymentMethodId: string | null | undefined
+): Promise<string | null> {
+  if (paymentStatus === "UNPAID") return null;
+
+  if (!paymentMethodId) {
+    throw new Error("Metode pembayaran wajib dipilih untuk order lunas");
+  }
+
+  const [method] = await db
+    .select()
+    .from(paymentMethods)
+    .where(
+      and(
+        eq(paymentMethods.id, paymentMethodId),
+        eq(paymentMethods.isActive, true),
+        isNull(paymentMethods.deletedAt)
+      )
+    )
+    .limit(1);
+
+  if (!method || isLegacyUnpaidMethodName(method.name)) {
+    throw new Error("Metode pembayaran tidak valid atau tidak aktif");
+  }
+
+  return method.id;
 }
 
 export const orderService = {
@@ -205,6 +257,11 @@ export const orderService = {
   },
 
   async create(input: CreateOrderInput, createdById: string, branchId?: string | null) {
+    const paymentStatus = normalizePaymentStatus(input.paymentStatus);
+    const paymentMethodId = await resolveStoredPaymentMethodId(
+      paymentStatus,
+      input.paymentMethodId
+    );
     const invoiceNumber = await generateInvoiceNumber();
     let totalSubtotal = 0;
     const itemsToInsert: { categoryId: string; quantity: string; pricePerUnit: number; subtotal: number }[] = [];
@@ -239,8 +296,8 @@ export const orderService = {
           branchId: branchId || null,
           totalPrice,
           notes: input.notes ?? null,
-          paymentMethodId: input.paymentMethodId ?? null,
-          paymentStatus: input.paymentStatus ?? "UNPAID",
+          paymentMethodId,
+          paymentStatus,
           discount: discountAmount,
           promotionId: input.promotionId || null,
           pointsEarned,
@@ -278,6 +335,29 @@ export const orderService = {
     const existingOrder = await this.getById(id, scope);
     if (!existingOrder) return null;
 
+    // Resolve payment fields together so an order can never end up PAID
+    // without a real method, or UNPAID with a misleading stored method.
+    let resolvedPayment:
+      | { paymentStatus: PaymentStatus; paymentMethodId: string | null }
+      | undefined;
+    if (input.paymentStatus !== undefined || input.paymentMethodId !== undefined) {
+      const paymentStatus = normalizePaymentStatus(
+        input.paymentStatus,
+        existingOrder.paymentStatus === "PAID" ? "PAID" : "UNPAID"
+      );
+      const requestedMethodId =
+        input.paymentMethodId !== undefined
+          ? input.paymentMethodId
+          : existingOrder.paymentMethodId;
+      resolvedPayment = {
+        paymentStatus,
+        paymentMethodId: await resolveStoredPaymentMethodId(
+          paymentStatus,
+          requestedMethodId
+        ),
+      };
+    }
+
     await db.transaction(async (tx) => {
       // Re-verify branch scope inside the transaction before mutating
       // items, so an out-of-scope order can never be partially edited.
@@ -300,8 +380,10 @@ export const orderService = {
       const updateData: Record<string, unknown> = { updatedAt: new Date() };
 
       if (input.notes !== undefined) updateData.notes = input.notes;
-      if (input.paymentMethodId !== undefined) updateData.paymentMethodId = input.paymentMethodId;
-      if (input.paymentStatus !== undefined) updateData.paymentStatus = input.paymentStatus;
+      if (resolvedPayment) {
+        updateData.paymentMethodId = resolvedPayment.paymentMethodId;
+        updateData.paymentStatus = resolvedPayment.paymentStatus;
+      }
       if (input.parfume !== undefined) updateData.parfume = input.parfume;
       if (input.discount !== undefined) updateData.discount = input.discount;
 
@@ -406,14 +488,31 @@ export const orderService = {
     return order;
   },
 
-  async updatePayment(id: string, paymentStatus: string, scope?: OrderBranchScope) {
+  async updatePayment(
+    id: string,
+    paymentStatusInput: string,
+    paymentMethodIdInput?: string | null,
+    scope?: OrderBranchScope
+  ) {
     const existing = await this.getById(id, scope);
     if (!existing) return null;
+
+    const paymentStatus = normalizePaymentStatus(paymentStatusInput);
+    // Marking PAID uses the method chosen by the caller; fall back to an
+    // already-stored real method only for older clients. A legacy
+    // "Belum Bayar" method fails validation, forcing a real choice.
+    // Marking UNPAID always clears the stored method.
+    const paymentMethodId = await resolveStoredPaymentMethodId(
+      paymentStatus,
+      paymentMethodIdInput !== undefined
+        ? paymentMethodIdInput
+        : existing.paymentMethodId
+    );
 
     const scopeCondition = branchScopeCondition(scope);
     const [order] = await db
       .update(orders)
-      .set({ paymentStatus, updatedAt: new Date() })
+      .set({ paymentStatus, paymentMethodId, updatedAt: new Date() })
       .where(
         and(
           eq(orders.id, id),

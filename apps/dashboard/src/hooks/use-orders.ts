@@ -70,8 +70,15 @@ export function useUpdateOrderStatus() {
 export function useUpdatePaymentStatus() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, paymentStatus }: { id: string; paymentStatus: string }) =>
-      orderService.updatePaymentStatus(id, paymentStatus),
+    mutationFn: ({
+      id,
+      paymentStatus,
+      paymentMethodId,
+    }: {
+      id: string;
+      paymentStatus: string;
+      paymentMethodId?: string | null;
+    }) => orderService.updatePaymentStatus(id, paymentStatus, paymentMethodId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ORDERS_KEY });
       queryClient.invalidateQueries({ queryKey: ["reports"] });

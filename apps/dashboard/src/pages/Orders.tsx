@@ -11,6 +11,12 @@ import { usePrinter } from "../hooks/use-printer";
 import type { ReceiptData } from "../utils/receipt-builder";
 import { ConfirmModal } from "../components/ui/ConfirmModal";
 import { EditOrderModal } from "../components/ui/EditOrderModal";
+import { Modal } from "../components/ui/Modal";
+import { usePaymentMethods } from "../hooks/use-payment-methods";
+import {
+  isLegacyUnpaidMethod,
+  selectablePaymentMethods,
+} from "../lib/payment-method";
 import { useSession } from "../hooks/use-auth";
 import {
   Button,
@@ -48,6 +54,11 @@ export function Orders() {
 
   const { showAlert } = useAlert();
   const [editOrder, setEditOrder] = useState<Order | null>(null);
+  const [payOrder, setPayOrder] = useState<Order | null>(null);
+  const [selectedPayMethodId, setSelectedPayMethodId] = useState("");
+  const { data: paymentMethodsData, isLoading: isLoadingPaymentMethods } =
+    usePaymentMethods();
+  const paymentMethods = selectablePaymentMethods(paymentMethodsData || []);
 
   const { data, isLoading, error, refetch } = useOrders(
     {
@@ -99,16 +110,51 @@ export function Orders() {
     }
   };
 
-  const handleUpdatePaymentStatus = async (id: string, newStatus: string) => {
+  const handleUpdatePaymentStatus = async (
+    id: string,
+    newStatus: string,
+    paymentMethodId?: string | null,
+  ) => {
     try {
-      await updatePaymentStatus.mutateAsync({ id, paymentStatus: newStatus });
+      await updatePaymentStatus.mutateAsync({
+        id,
+        paymentStatus: newStatus,
+        paymentMethodId,
+      });
       showAlert("Status pembayaran berhasil diperbarui", "success");
+      return true;
     } catch (error: unknown) {
       const err = error as { response?: { data?: { error?: string } } };
       showAlert(
         err.response?.data?.error || "Gagal mengubah status pembayaran",
         "danger",
       );
+      return false;
+    }
+  };
+
+  const openPayModal = (order: Order) => {
+    setPayOrder(order);
+    // Preselect only a real, currently selectable method; a legacy
+    // "Belum Bayar" method must be replaced by an explicit choice.
+    setSelectedPayMethodId(
+      order.paymentMethodId &&
+        paymentMethods.some((pm) => pm.id === order.paymentMethodId)
+        ? order.paymentMethodId
+        : "",
+    );
+  };
+
+  const handleConfirmPaid = async () => {
+    if (!payOrder || !selectedPayMethodId) return;
+    const ok = await handleUpdatePaymentStatus(
+      payOrder.id,
+      "PAID",
+      selectedPayMethodId,
+    );
+    if (ok) {
+      setPayOrder(null);
+      setSelectedPayMethodId("");
     }
   };
 
@@ -150,7 +196,7 @@ export function Orders() {
         key: "pay",
         label: "Tandai Lunas",
         icon: "payments",
-        action: () => handleUpdatePaymentStatus(order.id, "PAID"),
+        action: () => openPayModal(order),
       });
     if (order.status === "FINISHED")
       items.push({
@@ -685,12 +731,17 @@ export function Orders() {
                   <TableCell>
                     <div className="flex flex-col">
                       <span className="text-body-md font-body-md text-on-surface">
-                        {order.paymentMethod?.name || "-"}
+                        {order.paymentStatus === "PAID" &&
+                        !isLegacyUnpaidMethod(order.paymentMethod)
+                          ? order.paymentMethod?.name || "-"
+                          : "-"}
                       </span>
                       <span
                         className={`text-[10px] font-bold ${order.paymentStatus === "PAID" ? "text-secondary" : "text-error"}`}
                       >
-                        {order.paymentStatus}
+                        {order.paymentStatus === "PAID"
+                          ? "Lunas"
+                          : "Belum Lunas"}
                       </span>
                     </div>
                   </TableCell>
@@ -886,6 +937,69 @@ export function Orders() {
         isLoading={deleteOrder.isPending}
         confirmText="Hapus Order"
       />
+      <Modal
+        isOpen={!!payOrder}
+        onClose={() => {
+          setPayOrder(null);
+          setSelectedPayMethodId("");
+        }}
+        title="Tandai Lunas"
+        onSubmit={handleConfirmPaid}
+        submitText="Tandai Lunas"
+        isSubmitDisabled={
+          !selectedPayMethodId || updatePaymentStatus.isPending
+        }
+        isLoading={updatePaymentStatus.isPending}
+        size="md"
+      >
+        <div className="flex flex-col gap-4">
+          <p className="text-body-md text-on-surface-variant">
+            {payOrder
+              ? `${payOrder.invoiceNumber} · ${payOrder.customer?.name || "Pelanggan"} · ${formatCurrency(payOrder.totalPrice)}`
+              : ""}
+          </p>
+          <p className="text-base font-semibold text-on-surface">
+            Dibayar pakai apa?
+          </p>
+          {isLoadingPaymentMethods ? (
+            <p className="text-body-md text-on-surface-variant">
+              Memuat metode pembayaran...
+            </p>
+          ) : paymentMethods.length === 0 ? (
+            <p className="text-body-md text-error">
+              Belum ada metode pembayaran aktif. Tambahkan Tunai, QRIS, atau
+              Transfer Bank dulu di menu Payment Methods.
+            </p>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {paymentMethods.map((pm) => {
+                const isSelected = selectedPayMethodId === pm.id;
+                return (
+                  <Button
+                    key={pm.id}
+                    size="lg"
+                    color={isSelected ? "primary" : "default"}
+                    variant={isSelected ? "solid" : "bordered"}
+                    className={`h-14 justify-between px-5 text-lg font-semibold ${
+                      isSelected ? "text-white" : ""
+                    }`}
+                    onPress={() => setSelectedPayMethodId(pm.id)}
+                    endContent={
+                      isSelected ? (
+                        <span className="material-symbols-outlined text-[24px]">
+                          check_circle
+                        </span>
+                      ) : undefined
+                    }
+                  >
+                    {pm.name}
+                  </Button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </Modal>
       <EditOrderModal
         isOpen={!!editOrder}
         onClose={() => setEditOrder(null)}

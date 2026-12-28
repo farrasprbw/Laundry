@@ -46,9 +46,14 @@ export const orderService = {
   },
 
   /** Update payment status (UNPAID -> PAID). */
-  async updatePaymentStatus(id: string, paymentStatus: string): Promise<Order> {
+  async updatePaymentStatus(
+    id: string,
+    paymentStatus: string,
+    paymentMethodId?: string | null,
+  ): Promise<Order> {
     const { data } = await apiClient.patch<Order>(`/orders/${id}/payment`, {
       paymentStatus,
+      ...(paymentMethodId !== undefined ? { paymentMethodId } : {}),
     });
     return data;
   },

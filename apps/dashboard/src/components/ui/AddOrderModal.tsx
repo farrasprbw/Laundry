@@ -26,6 +26,7 @@ import {
   parseQuantity,
   sanitizeQuantityInput,
 } from "../../lib/quantity";
+import { selectablePaymentMethods } from "../../lib/payment-method";
 
 interface AddOrderModalProps {
   isOpen: boolean;
@@ -224,7 +225,7 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
   };
 
   const categories = categoriesData || [];
-  const paymentMethods = paymentMethodsData || [];
+  const paymentMethods = selectablePaymentMethods(paymentMethodsData || []);
   const promotions = promotionsData || [];
 
   const selectedCustomer = customersList.find((c: any) => c.id === customerId) || (customersData?.data || []).find((c: any) => c.id === customerId);
@@ -274,13 +275,13 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
     items.some(
       (i) => !i.categoryId || !isValidQuantity(i.quantity),
     ) ||
-    !paymentMethodId ||
+    (paymentStatus === "PAID" && !paymentMethodId) ||
     !paymentStatus;
 
   const handleSubmit = () => {
     if (isFormIncomplete) {
       showAlert(
-        "Mohon lengkapi semua data wajib (Pelanggan, Layanan, Berat/Jumlah, dan Metode Pembayaran) dengan benar.",
+        "Mohon lengkapi semua data wajib (Pelanggan, Layanan, Berat/Jumlah, dan Metode Pembayaran jika lunas) dengan benar.",
         "warning",
       );
       return;
@@ -294,7 +295,8 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
           quantity: parseQuantity(i.quantity) ?? 0,
         })),
         notes: notes || undefined,
-        paymentMethodId: paymentMethodId || undefined,
+        paymentMethodId:
+          paymentStatus === "PAID" ? paymentMethodId || null : null,
         paymentStatus,
         discount: totalDiscount,
         promotionId: promotionId || undefined,
@@ -565,28 +567,43 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
           <Select
             label="Metode Pembayaran"
-            placeholder="Pilih Metode"
-            selectedKeys={paymentMethodId ? [paymentMethodId] : []}
+            placeholder={
+              paymentStatus === "PAID"
+                ? "Pilih Metode"
+                : "Tidak perlu — belum lunas"
+            }
+            description={
+              paymentStatus === "PAID"
+                ? "Wajib dipilih karena order lunas"
+                : "Pilih Lunas dulu jika sudah dibayar"
+            }
+            selectedKeys={
+              paymentStatus === "PAID" && paymentMethodId
+                ? [paymentMethodId]
+                : []
+            }
             onChange={(e) => setPaymentMethodId(e.target.value)}
             isLoading={isLoadingPM}
+            isDisabled={paymentStatus !== "PAID"}
+            isRequired={paymentStatus === "PAID"}
             variant="bordered"
           >
-            {paymentMethods
-              .filter((pm) => pm.isActive)
-              .map((pm) => (
-                <SelectItem key={pm.id} value={pm.id} textValue={pm.name}>
-                  {pm.name}
-                </SelectItem>
-              ))}
+            {paymentMethods.map((pm) => (
+              <SelectItem key={pm.id} value={pm.id} textValue={pm.name}>
+                {pm.name}
+              </SelectItem>
+            ))}
           </Select>
 
           <div className="flex flex-col gap-1.5 pl-1">
             <RadioGroup
               label="Status Pembayaran"
               value={paymentStatus}
-              onValueChange={(val) =>
-                setPaymentStatus(val as "UNPAID" | "PAID")
-              }
+              onValueChange={(val) => {
+                const nextStatus = val as "UNPAID" | "PAID";
+                setPaymentStatus(nextStatus);
+                if (nextStatus === "UNPAID") setPaymentMethodId("");
+              }}
               orientation="horizontal"
               classNames={{
                 label: "text-small text-default-500",

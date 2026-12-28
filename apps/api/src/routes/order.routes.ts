@@ -85,6 +85,13 @@ router.post("/", async (req: AuthRequest, res: Response) => {
     if (!customerId || !items || !items.length) {
       return res.status(400).json({ error: "customerId and items are required" });
     }
+    if (
+      paymentMethodId !== undefined &&
+      paymentMethodId !== null &&
+      typeof paymentMethodId !== "string"
+    ) {
+      return res.status(400).json({ error: "paymentMethodId tidak valid" });
+    }
     const orderBranchId = await branchService.resolveOrderCreationBranchId(
       { role: req.user!.role, branchId: req.user!.branchId },
       typeof branchId === "string" && branchId ? branchId : null
@@ -106,6 +113,13 @@ router.post("/", async (req: AuthRequest, res: Response) => {
 router.put("/:id", requireRole("admin", "super_admin"), async (req: AuthRequest, res: Response) => {
   try {
     const { items, notes, paymentMethodId, paymentStatus, discount, parfume } = req.body;
+    if (
+      paymentMethodId !== undefined &&
+      paymentMethodId !== null &&
+      typeof paymentMethodId !== "string"
+    ) {
+      return res.status(400).json({ error: "paymentMethodId tidak valid" });
+    }
     const scope = await resolveScope(req);
     const order = await orderService.update(
       req.params.id as string,
@@ -137,14 +151,28 @@ router.patch("/:id/status", async (req: AuthRequest, res: Response) => {
   }
 });
 
-// PATCH /api/orders/:id/payment — update payment status (branch-scoped)
+// PATCH /api/orders/:id/payment — update payment status + method atomically
+// (branch-scoped). PAID requires a real active paymentMethodId; UNPAID
+// clears the stored method.
 router.patch("/:id/payment", async (req: AuthRequest, res: Response) => {
   try {
-    const { paymentStatus } = req.body;
+    const { paymentStatus, paymentMethodId } = req.body;
     if (!paymentStatus) return res.status(400).json({ error: "paymentStatus is required" });
+    if (
+      paymentMethodId !== undefined &&
+      paymentMethodId !== null &&
+      typeof paymentMethodId !== "string"
+    ) {
+      return res.status(400).json({ error: "paymentMethodId tidak valid" });
+    }
 
     const scope = await resolveScope(req);
-    const order = await orderService.updatePayment(req.params.id as string, paymentStatus, scope);
+    const order = await orderService.updatePayment(
+      req.params.id as string,
+      paymentStatus,
+      paymentMethodId,
+      scope
+    );
     if (!order) return res.status(404).json({ error: "Order not found" });
 
     res.json(order);

@@ -180,7 +180,7 @@ export interface CreateOrderInput {
   customerId: string;
   items: { categoryId: string; quantity: number }[];
   notes?: string;
-  paymentMethodId?: string;
+  paymentMethodId?: string | null;
   paymentStatus?: "UNPAID" | "PAID";
   discount?: number;
   promotionId?: string;
