@@ -21,6 +21,13 @@ import { useAlert } from "../contexts/AlertContext";
 import { TableSkeleton } from "../components/ui/TableSkeleton";
 import { EmptyState } from "../components/ui/EmptyState";
 import { QueryErrorState } from "../components/ui/QueryErrorState";
+import { MoneyInput } from "../components/ui/MoneyInput";
+import {
+  formatMoneyInput,
+  formatRupiah,
+  parseMoneyInput,
+  sanitizeMoneyInput,
+} from "../lib/money";
 
 interface Promotion {
   id: string;
@@ -48,9 +55,9 @@ export function Promotions() {
     code: "",
     description: "",
     discountType: "PERCENTAGE",
-    discountValue: 0,
-    minOrderValue: 0,
-    maxDiscount: 0,
+    discountValue: "",
+    minOrderValue: "",
+    maxDiscount: "",
     validFrom: "",
     validUntil: "",
   });
@@ -115,9 +122,9 @@ export function Promotions() {
       code: "",
       description: "",
       discountType: "PERCENTAGE",
-      discountValue: 0,
-      minOrderValue: 0,
-      maxDiscount: 0,
+      discountValue: "",
+      minOrderValue: "",
+      maxDiscount: "",
       validFrom: "",
       validUntil: "",
     });
@@ -131,9 +138,14 @@ export function Promotions() {
       code: promo.code,
       description: promo.description || "",
       discountType: promo.discountType,
-      discountValue: promo.discountValue,
-      minOrderValue: promo.minOrderValue,
-      maxDiscount: promo.maxDiscount || 0,
+      discountValue:
+        promo.discountType === "FIXED"
+          ? formatMoneyInput(promo.discountValue)
+          : String(promo.discountValue),
+      minOrderValue: formatMoneyInput(promo.minOrderValue),
+      maxDiscount: promo.maxDiscount
+        ? formatMoneyInput(promo.maxDiscount)
+        : "",
       validFrom: promo.validFrom
         ? new Date(promo.validFrom).toISOString().slice(0, 16)
         : "",
@@ -147,9 +159,12 @@ export function Promotions() {
   const handleSubmit = () => {
     const payload = {
       ...formData,
-      discountValue: Number(formData.discountValue),
-      minOrderValue: Number(formData.minOrderValue),
-      maxDiscount: Number(formData.maxDiscount) || undefined,
+      discountValue:
+        formData.discountType === "FIXED"
+          ? parseMoneyInput(formData.discountValue)
+          : Number(formData.discountValue) || 0,
+      minOrderValue: parseMoneyInput(formData.minOrderValue),
+      maxDiscount: parseMoneyInput(formData.maxDiscount) || undefined,
       validFrom: formData.validFrom
         ? new Date(formData.validFrom).toISOString()
         : undefined,
@@ -165,13 +180,7 @@ export function Promotions() {
     }
   };
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      minimumFractionDigits: 0,
-    }).format(amount);
-  };
+  const formatCurrency = formatRupiah;
 
   return (
     <div className="flex-1 pt-24 pb-24 md:pb-10 px-container-padding-mobile md:px-container-padding-desktop w-full flex flex-col gap-8">
@@ -314,7 +323,9 @@ export function Promotions() {
         onSubmit={handleSubmit}
         isSubmitDisabled={
           !formData.code ||
-          formData.discountValue <= 0 ||
+          (formData.discountType === "FIXED"
+            ? parseMoneyInput(formData.discountValue) <= 0
+            : Number(formData.discountValue) <= 0) ||
           createMutation.isPending ||
           updateMutation.isPending
         }
@@ -341,12 +352,17 @@ export function Promotions() {
           <Select
             label="Jenis Diskon"
             selectedKeys={[formData.discountType]}
-            onChange={(e) =>
+            onChange={(e) => {
+              const nextType = e.target.value as "PERCENTAGE" | "FIXED";
               setFormData({
                 ...formData,
-                discountType: e.target.value as "PERCENTAGE" | "FIXED",
-              })
-            }
+                discountType: nextType,
+                discountValue:
+                  nextType === "FIXED"
+                    ? sanitizeMoneyInput(formData.discountValue)
+                    : formData.discountValue.replace(/\./g, ""),
+              });
+            }}
             variant="bordered"
           >
             <SelectItem key="PERCENTAGE" value="PERCENTAGE">
@@ -356,48 +372,62 @@ export function Promotions() {
               Nominal Tetap (Rp)
             </SelectItem>
           </Select>
-          <Input
-            type="number"
-            label={
-              formData.discountType === "PERCENTAGE"
-                ? "Nilai Diskon (%)"
-                : "Nilai Diskon (Rp)"
-            }
-            value={formData.discountValue.toString()}
-            onChange={(e) =>
-              setFormData({
-                ...formData,
-                discountValue: Number(e.target.value),
-              })
-            }
-            variant="bordered"
-          />
-          {formData.discountType === "PERCENTAGE" && (
+          {formData.discountType === "PERCENTAGE" ? (
             <Input
               type="number"
-              label="Maksimal Diskon (Rp)"
-              value={formData.maxDiscount.toString()}
+              inputMode="decimal"
+              label="Nilai Diskon (%)"
+              placeholder="0"
+              min="0"
+              value={formData.discountValue}
               onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  maxDiscount: Number(e.target.value),
-                })
+                setFormData({ ...formData, discountValue: e.target.value })
               }
               variant="bordered"
-              description="Isi 0 untuk tanpa batas."
+              endContent={
+                <span className="text-default-400 text-small">%</span>
+              }
+            />
+          ) : (
+            <MoneyInput
+              label="Nilai Diskon (Rp)"
+              placeholder="0"
+              value={formData.discountValue}
+              onValueChange={(formatted) =>
+                setFormData({ ...formData, discountValue: formatted })
+              }
+              variant="bordered"
+              startContent={
+                <span className="text-default-400 text-small">Rp</span>
+              }
             />
           )}
-          <Input
-            type="number"
+          {formData.discountType === "PERCENTAGE" && (
+            <MoneyInput
+              label="Maksimal Diskon (Rp)"
+              placeholder="0"
+              value={formData.maxDiscount}
+              onValueChange={(formatted) =>
+                setFormData({ ...formData, maxDiscount: formatted })
+              }
+              variant="bordered"
+              description="Kosongkan atau isi 0 untuk tanpa batas."
+              startContent={
+                <span className="text-default-400 text-small">Rp</span>
+              }
+            />
+          )}
+          <MoneyInput
             label="Minimal Order (Rp)"
-            value={formData.minOrderValue.toString()}
-            onChange={(e) =>
-              setFormData({
-                ...formData,
-                minOrderValue: Number(e.target.value),
-              })
+            placeholder="0"
+            value={formData.minOrderValue}
+            onValueChange={(formatted) =>
+              setFormData({ ...formData, minOrderValue: formatted })
             }
             variant="bordered"
+            startContent={
+              <span className="text-default-400 text-small">Rp</span>
+            }
           />
           <Input
             type="datetime-local"

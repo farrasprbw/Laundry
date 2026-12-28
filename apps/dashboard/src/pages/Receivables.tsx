@@ -20,14 +20,7 @@ import {
   useReceivablesByCustomer,
   useSendReminder,
 } from "../hooks/use-receivables";
-
-function formatRupiah(value: number): string {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-  }).format(value);
-}
+import { formatRupiah } from "../lib/money";
 
 export function Receivables() {
   const { data: summary, isLoading: loadingSummary } = useReceivableSummary();

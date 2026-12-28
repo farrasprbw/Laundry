@@ -1,3 +1,4 @@
+import { formatRupiah } from "../lib/money";
 import { useState, useEffect } from "react";
 import apiClient from "../lib/api-client";
 import {
@@ -169,13 +170,6 @@ export function Reports() {
     return name.substring(0, 2).toUpperCase();
   };
 
-  const formatRupiah = (value: number) => {
-    return new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      minimumFractionDigits: 0,
-    }).format(value);
-  };
 
   return (
     <div className="pt-24 pb-24 md:pt-24 md:pb-12 px-container-padding-mobile md:px-container-padding-desktop w-full flex-1 relative">
@@ -376,7 +370,7 @@ export function Reports() {
                   />
                   <XAxis
                     type="number"
-                    tickFormatter={(val) => `Rp ${val / 1000}K`}
+                    tickFormatter={(val) => formatRupiah(Number(val))}
                     tick={{ fontSize: 11, fill: "#6b7280" }}
                   />
                   <YAxis
@@ -471,7 +465,7 @@ export function Reports() {
                   tick={{ fontSize: 11, fill: "#6b7280" }}
                 />
                 <YAxis
-                  tickFormatter={(val) => `Rp ${val / 1000000}M`}
+                  tickFormatter={(val) => formatRupiah(Number(val))}
                   tick={{ fontSize: 11, fill: "#6b7280" }}
                 />
                 <Tooltip formatter={(value: any) => formatRupiah(Number(value))} />

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
+import { formatRupiah } from "../lib/money";
 
 // ── Types ──
 interface InvoiceData {
@@ -51,12 +52,7 @@ interface PublicSettings {
 }
 
 // ── Helpers ──
-const formatCurrency = (value: number) =>
-  new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    minimumFractionDigits: 0,
-  }).format(value).replace('IDR', 'Rp');
+const formatCurrency = formatRupiah;
 
 const formatDate = (dateStr: string) => {
   const d = new Date(dateStr);

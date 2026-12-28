@@ -1,3 +1,4 @@
+import { formatMoneyAmount } from "../lib/money";
 /**
  * Receipt Builder — ESC/POS Command Generator
  *
@@ -238,12 +239,7 @@ export class ReceiptBuilder {
 
 // ── Helper Functions ──
 
-function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('id-ID', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
+const formatCurrency = formatMoneyAmount;
 
 function formatDateTime(dateString: string): string {
   const d = new Date(dateString);

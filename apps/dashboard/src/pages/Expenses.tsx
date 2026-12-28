@@ -12,6 +12,8 @@ import type { Expense } from '../types/api';
 import { Button, Input, Select, SelectItem, Table, TableHeader, TableColumn, TableBody, TableRow, TableCell, Chip, Pagination, Tooltip, Textarea } from '@nextui-org/react';
 import { TableSkeleton } from '../components/ui/TableSkeleton';
 import { EmptyState } from '../components/ui/EmptyState';
+import { MoneyInput } from '../components/ui/MoneyInput';
+import { formatMoneyInput, formatRupiah, parseMoneyInput } from '../lib/money';
 
 const CATEGORIES = [
   { value: "detergent", label: "Detergent & Supplies", icon: "water_drop", color: "bg-primary-fixed-dim/30 text-on-primary-fixed-variant" },
@@ -26,9 +28,7 @@ const getCategoryDisplay = (val: string) => {
   return CATEGORIES.find(c => c.value === val) || CATEGORIES[CATEGORIES.length - 1];
 };
 
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
-};
+const formatCurrency = formatRupiah;
 
 const formatDate = (dateStr: string) => {
   const d = new Date(dateStr);
@@ -115,7 +115,7 @@ export function Expenses() {
     setFormData({
       expenseDate: expense.expenseDate.split("T")[0],
       category: expense.category,
-      amount: expense.amount.toString(),
+      amount: formatMoneyInput(expense.amount),
       description: expense.description || ""
     });
     setActiveMenu(null);
@@ -140,13 +140,13 @@ export function Expenses() {
   };
 
   const handleSubmit = async () => {
-    if (!formData.amount || !formData.expenseDate || !formData.category) return;
+    if (parseMoneyInput(formData.amount) <= 0 || !formData.expenseDate || !formData.category) return;
 
     setIsSubmitting(true);
     try {
       const payload = {
         category: formData.category,
-        amount: parseFloat(formData.amount),
+        amount: parseMoneyInput(formData.amount),
         expenseDate: new Date(formData.expenseDate).toISOString(),
         description: formData.description || undefined
       };
@@ -357,7 +357,7 @@ export function Expenses() {
         title={editingExpense ? "Edit Expense" : "Add New Expense"}
         onSubmit={handleSubmit}
         isLoading={isSubmitting}
-        isSubmitDisabled={isSubmitting}
+        isSubmitDisabled={isSubmitting || parseMoneyInput(formData.amount) <= 0}
       >
         <div className="flex flex-col gap-4">
           <Input
@@ -384,16 +384,15 @@ export function Expenses() {
             ))}
           </Select>
 
-          <Input
-            type="number"
+          <MoneyInput
             label="Amount (IDR) *"
             placeholder="0"
-            step="1"
-            min="0"
             isRequired
             isDisabled={isSubmitting}
             value={formData.amount}
-            onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
+            onValueChange={(formatted) =>
+              setFormData({ ...formData, amount: formatted })
+            }
             variant="bordered"
             startContent={
               <div className="pointer-events-none flex items-center">

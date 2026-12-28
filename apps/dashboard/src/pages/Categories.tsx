@@ -7,6 +7,8 @@ import { Button, Input, Select, SelectItem, Tooltip } from '@nextui-org/react';
 import { CardSkeleton } from '../components/ui/CardSkeleton';
 import { EmptyState } from '../components/ui/EmptyState';
 import { useAlert } from '../contexts/AlertContext';
+import { MoneyInput } from '../components/ui/MoneyInput';
+import { formatMoneyInput, formatRupiah, parseMoneyInput } from '../lib/money';
 
 const CARD_THEMES = [
   { lightBg: 'bg-primary/5', containerBg: 'bg-primary-container', iconColor: 'text-primary' },
@@ -56,7 +58,7 @@ export function Categories() {
     setEditingCategory(category);
     setName(category.name);
     setDescription(category.description || '');
-    setPrice(category.pricePerUnit.toString());
+    setPrice(formatMoneyInput(category.pricePerUnit));
     setUnit(category.unit || 'kg');
     setEstimatedDays(category.estimatedDurationDays.toString());
     setIsModalOpen(true);
@@ -68,13 +70,13 @@ export function Categories() {
   };
 
   const handleSubmit = () => {
-    if (!name || !price) return;
+    if (!name || parseMoneyInput(price) <= 0) return;
 
     const payload = {
       name,
       description: description || undefined,
       icon: getCategoryIcon(name),
-      pricePerUnit: Number(price),
+      pricePerUnit: parseMoneyInput(price),
       unit,
       estimatedDurationDays: Number(estimatedDays)
     };
@@ -108,15 +110,6 @@ export function Categories() {
       },
       onError: () => showAlert("Gagal menghapus kategori", "danger")
     });
-  };
-
-  const formatRupiah = (amount: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    }).format(amount);
   };
 
   return (
@@ -218,7 +211,7 @@ export function Categories() {
         onClose={() => setIsModalOpen(false)}
         title={editingCategory ? "Edit Kategori" : "Tambah Kategori Baru"}
         onSubmit={handleSubmit}
-        isSubmitDisabled={!name || !price || createCategory.isPending || updateCategory.isPending}
+        isSubmitDisabled={!name || parseMoneyInput(price) <= 0 || createCategory.isPending || updateCategory.isPending}
         isLoading={createCategory.isPending || updateCategory.isPending}
       >
         <div className="flex flex-col gap-4">
@@ -241,14 +234,12 @@ export function Categories() {
           />
 
           <div className="grid grid-cols-2 gap-4">
-            <Input
-              type="number"
+            <MoneyInput
               label="Harga"
               placeholder="0"
               isRequired
-              min="0"
               value={price}
-              onChange={(e) => setPrice(e.target.value)}
+              onValueChange={(formatted) => setPrice(formatted)}
               variant="bordered"
               startContent={
                 <div className="pointer-events-none flex items-center">

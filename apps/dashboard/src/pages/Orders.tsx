@@ -17,6 +17,7 @@ import {
   isLegacyUnpaidMethod,
   selectablePaymentMethods,
 } from "../lib/payment-method";
+import { formatRupiah } from "../lib/money";
 import { useSession } from "../hooks/use-auth";
 import {
   Button,
@@ -306,13 +307,7 @@ export function Orders() {
     }
   };
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      minimumFractionDigits: 0,
-    }).format(amount);
-  };
+  const formatCurrency = formatRupiah;
 
   const formatDate = (dateString: string) => {
     return new Intl.DateTimeFormat("id-ID", {

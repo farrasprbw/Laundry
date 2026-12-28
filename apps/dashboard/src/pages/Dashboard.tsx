@@ -36,12 +36,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-
-function formatRupiah(value: number): string {
-  if (value >= 1_000_000) return `Rp ${(value / 1_000_000).toFixed(1)}M`;
-  if (value >= 1_000) return `Rp ${(value / 1_000).toFixed(0)}K`;
-  return `Rp ${value.toLocaleString("id-ID")}`;
-}
+import { formatRupiah } from "../lib/money";
 
 function ChartTooltip({
   active,
@@ -67,7 +62,7 @@ function ChartTooltip({
             <span className="font-semibold text-on-background">
               {entry.name === "Orders"
                 ? entry.value
-                : `Rp ${Number(entry.value).toLocaleString("id-ID")}`}
+                : formatRupiah(Number(entry.value))}
             </span>
           </div>
         ),
@@ -725,7 +720,7 @@ export function Dashboard() {
                     </Chip>
                   </TableCell>
                   <TableCell className="py-4 text-right font-medium">
-                    Rp {Number(order.totalPrice).toLocaleString("id-ID")}
+                    {formatRupiah(Number(order.totalPrice))}
                   </TableCell>
                 </TableRow>
               ))}

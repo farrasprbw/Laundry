@@ -27,6 +27,7 @@ import {
   sanitizeQuantityInput,
 } from "../../lib/quantity";
 import { selectablePaymentMethods } from "../../lib/payment-method";
+import { formatMoneyAmount, formatRupiah } from "../../lib/money";
 
 interface AddOrderModalProps {
   isOpen: boolean;
@@ -436,9 +437,9 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
                     <SelectItem
                       key={c.id}
                       value={c.id}
-                      textValue={`${c.name} (Rp ${c.pricePerUnit.toLocaleString("id-ID")}/${c.unit})`}
+                      textValue={`${c.name} (Rp ${formatMoneyAmount(c.pricePerUnit)}/${c.unit})`}
                     >
-                      {c.name} (Rp {c.pricePerUnit.toLocaleString("id-ID")}/
+                      {c.name} (Rp {formatMoneyAmount(c.pricePerUnit)}/
                       {c.unit})
                     </SelectItem>
                   ))}
@@ -515,7 +516,7 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
           <Input
             type="text"
             label="Subtotal"
-            value={totalSubtotal.toLocaleString("id-ID")}
+            value={formatMoneyAmount(totalSubtotal)}
             isReadOnly
             startContent={<span className="text-default-400 text-small">Rp</span>}
             variant="bordered"
@@ -536,7 +537,7 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
                   <div className="flex flex-col">
                     <span className="font-bold">{p.code}</span>
                     <span className="text-xs text-default-400">
-                      Min. Order: Rp {p.minOrderValue.toLocaleString("id-ID")} {isDisabled && "(Subtotal kurang)"}
+                      Min. Order: {formatRupiah(p.minOrderValue)} {isDisabled && "(Subtotal kurang)"}
                     </span>
                   </div>
                 </SelectItem>
@@ -550,7 +551,7 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
               <div className="flex flex-col">
                 <span className="text-sm font-semibold">Gunakan Poin ({selectedCustomer.points} pts)</span>
                 <span className="text-xs text-default-500">
-                  Akan memotong Rp {(selectedCustomer.points * 1000).toLocaleString("id-ID")}
+                  Akan memotong {formatRupiah(selectedCustomer.points * 1000)}
                 </span>
               </div>
             </div>
@@ -559,7 +560,7 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
           <div className="flex justify-between items-center p-4 bg-primary-50 rounded-xl border border-primary/20">
             <span className="text-sm font-semibold text-primary-800">Total Bayar</span>
             <span className="text-xl font-bold text-primary">
-              Rp {grandTotal.toLocaleString("id-ID")}
+              {formatRupiah(grandTotal)}
             </span>
           </div>
         </div>

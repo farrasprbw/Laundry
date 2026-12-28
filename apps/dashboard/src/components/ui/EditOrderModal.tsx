@@ -25,6 +25,12 @@ import {
   isLegacyUnpaidMethod,
   selectablePaymentMethods,
 } from "../../lib/payment-method";
+import { MoneyInput } from "./MoneyInput";
+import {
+  formatMoneyAmount,
+  formatMoneyInput,
+  parseMoneyInput,
+} from "../../lib/money";
 
 interface EditOrderModalProps {
   isOpen: boolean;
@@ -78,7 +84,7 @@ export function EditOrderModal({
       );
       setPaymentStatus(order.paymentStatus || "UNPAID");
       setParfume(order.parfume || "");
-      setDiscount(order.discount ? String(order.discount) : "");
+      setDiscount(order.discount ? formatMoneyInput(order.discount) : "");
     }
   }, [isOpen, order]);
 
@@ -104,7 +110,7 @@ export function EditOrderModal({
     return acc;
   }, 0);
   
-  const currentDiscount = Number(discount) || 0;
+  const currentDiscount = parseMoneyInput(discount);
   const totalPrice = Math.max(0, subtotal - currentDiscount);
 
   const isFormIncomplete =
@@ -198,9 +204,9 @@ export function EditOrderModal({
                     <SelectItem
                       key={c.id}
                       value={c.id}
-                      textValue={`${c.name} (Rp ${c.pricePerUnit.toLocaleString("id-ID")}/${c.unit})`}
+                      textValue={`${c.name} (Rp ${formatMoneyAmount(c.pricePerUnit)}/${c.unit})`}
                     >
-                      {c.name} (Rp {c.pricePerUnit.toLocaleString("id-ID")}/{c.unit})
+                      {c.name} (Rp {formatMoneyAmount(c.pricePerUnit)}/{c.unit})
                     </SelectItem>
                   ))}
                 </Select>
@@ -249,20 +255,21 @@ export function EditOrderModal({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Input
-            type="number"
+          <MoneyInput
             label="Diskon (Rp)"
             placeholder="0"
-            min="0"
             value={discount}
-            onChange={(e) => setDiscount(e.target.value)}
+            onValueChange={(formatted) => setDiscount(formatted)}
             variant="bordered"
+            startContent={
+              <span className="text-default-400 text-small">Rp</span>
+            }
           />
 
           <Input
             type="text"
             label="Total Harga Baru"
-            value={totalPrice.toLocaleString("id-ID")}
+            value={formatMoneyAmount(totalPrice)}
             isReadOnly
             startContent={
               <div className="pointer-events-none flex items-center">
