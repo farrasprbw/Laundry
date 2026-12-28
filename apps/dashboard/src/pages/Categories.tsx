@@ -9,6 +9,7 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { useAlert } from '../contexts/AlertContext';
 import { MoneyInput } from '../components/ui/MoneyInput';
 import { formatMoneyInput, formatRupiah, parseMoneyInput } from '../lib/money';
+import { normalizeUnitDisplay } from '../lib/unit';
 
 const CARD_THEMES = [
   { lightBg: 'bg-primary/5', containerBg: 'bg-primary-container', iconColor: 'text-primary' },
@@ -59,7 +60,7 @@ export function Categories() {
     setName(category.name);
     setDescription(category.description || '');
     setPrice(formatMoneyInput(category.pricePerUnit));
-    setUnit(category.unit || 'kg');
+    setUnit(normalizeUnitDisplay(category.unit) || 'kg');
     setEstimatedDays(category.estimatedDurationDays.toString());
     setIsModalOpen(true);
   };
@@ -190,7 +191,7 @@ export function Categories() {
                       <span className="text-body-md font-body-md text-on-surface-variant">Harga</span>
                       <span className="text-body-md font-body-md font-semibold text-on-background">
                         {formatRupiah(category.pricePerUnit)}
-                        <span className="text-label-sm text-on-surface-variant font-normal">/{category.unit}</span>
+                        <span className="text-label-sm text-on-surface-variant font-normal">/{normalizeUnitDisplay(category.unit)}</span>
                       </span>
                     </div>
                     <div className="flex items-center gap-2 text-on-surface-variant">
@@ -254,7 +255,7 @@ export function Categories() {
               variant="bordered"
             >
               <SelectItem key="kg" value="kg">Per Kilogram (/kg)</SelectItem>
-              <SelectItem key="pc" value="pc">Per Pcs (/pc)</SelectItem>
+              <SelectItem key="pcs" value="pcs">Per Pcs (/pcs)</SelectItem>
               <SelectItem key="unit" value="unit">Per Unit (/unit)</SelectItem>
             </Select>
           </div>

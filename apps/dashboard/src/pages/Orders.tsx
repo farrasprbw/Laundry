@@ -18,6 +18,8 @@ import {
   selectablePaymentMethods,
 } from "../lib/payment-method";
 import { formatRupiah } from "../lib/money";
+import { formatQuantity } from "../lib/quantity";
+import { normalizeUnitDisplay } from "../lib/unit";
 import { useSession } from "../hooks/use-auth";
 import {
   Button,
@@ -274,7 +276,7 @@ export function Orders() {
           fullOrder.items?.map((item: any) => ({
             categoryName: item.category?.name || "Laundry",
             quantity: parseFloat(item.quantity),
-            unit: item.category?.unit || "kg",
+            unit: normalizeUnitDisplay(item.category?.unit) || "kg",
             pricePerUnit: item.category?.pricePerUnit || 0,
             subtotal:
               item.subtotal ||
@@ -713,7 +715,7 @@ export function Orders() {
                     {order.items
                       ?.map(
                         (i) =>
-                          `${parseFloat(i.quantity)} ${i.category?.unit || "kg"}`,
+                          `${formatQuantity(i.quantity)} ${normalizeUnitDisplay(i.category?.unit) || "kg"}`,
                       )
                       .join(", ")}
                   </TableCell>

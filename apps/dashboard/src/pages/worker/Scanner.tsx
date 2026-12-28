@@ -6,6 +6,8 @@ import type { Order } from "../../types/api";
 import { useAlert } from "../../contexts/AlertContext";
 import { usePrinter } from "../../hooks/use-printer";
 import type { ReceiptData } from "../../utils/receipt-builder";
+import { formatQuantity } from "../../lib/quantity";
+import { normalizeUnitDisplay } from "../../lib/unit";
 
 export function Scanner() {
   const [scannedResult, setScannedResult] = useState<string | null>(null);
@@ -146,7 +148,7 @@ export function Scanner() {
           fullOrder.items?.map((item: any) => ({
             categoryName: item.category?.name || "Laundry",
             quantity: parseFloat(item.quantity),
-            unit: item.category?.unit || "kg",
+            unit: normalizeUnitDisplay(item.category?.unit) || "kg",
             pricePerUnit: item.category?.pricePerUnit || 0,
             subtotal:
               item.subtotal ||
@@ -355,7 +357,7 @@ export function Scanner() {
                       {scannedOrder.items
                         ?.map(
                           (i) =>
-                            `${i.category?.name} - ${parseFloat(i.quantity)} ${i.category?.unit}`,
+                            `${i.category?.name} - ${formatQuantity(i.quantity)} ${normalizeUnitDisplay(i.category?.unit)}`,
                         )
                         .join(", ") || "-"}
                     </span>

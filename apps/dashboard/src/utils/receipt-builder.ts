@@ -1,4 +1,6 @@
 import { formatMoneyAmount } from "../lib/money";
+import { formatQuantity } from "../lib/quantity";
+import { normalizeUnitDisplay } from "../lib/unit";
 /**
  * Receipt Builder — ESC/POS Command Generator
  *
@@ -303,7 +305,7 @@ export function buildLaundryReceipt(data: ReceiptData, storeConfig: StoreConfig)
       .wrappedText(item.categoryName)
       .bold(false);
 
-    const qtyLine = `${item.quantity} ${item.unit} x ${formatCurrency(item.pricePerUnit)}`;
+    const qtyLine = `${formatQuantity(item.quantity)} ${normalizeUnitDisplay(item.unit)} x ${formatCurrency(item.pricePerUnit)}`;
     const priceStr = formatCurrency(item.subtotal);
     rb.leftRight(qtyLine, priceStr);
   });

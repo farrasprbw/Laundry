@@ -12,6 +12,8 @@ import {
 import type { Order } from "../../types/api";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAlert } from "../../contexts/AlertContext";
+import { formatQuantity } from "../../lib/quantity";
+import { normalizeUnitDisplay } from "../../lib/unit";
 
 export function WorkerDashboard() {
   const [selectedTab, setSelectedTab] = useState("process");
@@ -106,7 +108,7 @@ export function WorkerDashboard() {
 
         <div className="flex justify-between items-center mt-2">
           <p className="text-title-md font-bold text-sm">
-            {order.items?.map(i => `${parseFloat(i.quantity)} ${i.category?.unit || "kg"}`).join(", ")}
+            {order.items?.map(i => `${formatQuantity(i.quantity)} ${normalizeUnitDisplay(i.category?.unit) || "kg"}`).join(", ")}
           </p>
           <Button
             size="sm"

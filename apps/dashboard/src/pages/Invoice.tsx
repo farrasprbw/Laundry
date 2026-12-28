@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { formatRupiah } from "../lib/money";
+import { formatQuantity } from "../lib/quantity";
+import { normalizeUnitDisplay } from "../lib/unit";
 
 // ── Types ──
 interface InvoiceData {
@@ -309,7 +311,7 @@ export function Invoice() {
                 </span>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-400">
-                    {Number(item.quantity)} {item.category?.unit ?? "kg"} x {formatCurrency(item.pricePerUnit)}
+                    {formatQuantity(item.quantity)} {normalizeUnitDisplay(item.category?.unit) || "kg"} x {formatCurrency(item.pricePerUnit)}
                   </span>
                   <span className="font-medium text-gray-900">{formatCurrency(item.subtotal)}</span>
                 </div>

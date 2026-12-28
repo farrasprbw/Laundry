@@ -37,6 +37,8 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { formatRupiah } from "../lib/money";
+import { formatQuantity } from "../lib/quantity";
+import { normalizeUnitDisplay } from "../lib/unit";
 
 function ChartTooltip({
   active,
@@ -706,7 +708,7 @@ export function Dashboard() {
                     {order.items
                       ?.map(
                         (i) =>
-                          `${parseFloat(i.quantity)} ${i.category?.unit ?? ""}`,
+                          `${formatQuantity(i.quantity)} ${normalizeUnitDisplay(i.category?.unit)}`,
                       )
                       .join(", ")}
                   </TableCell>

@@ -28,6 +28,7 @@ import {
 } from "../../lib/quantity";
 import { selectablePaymentMethods } from "../../lib/payment-method";
 import { formatMoneyAmount, formatRupiah } from "../../lib/money";
+import { normalizeUnitDisplay } from "../../lib/unit";
 
 interface AddOrderModalProps {
   isOpen: boolean;
@@ -437,10 +438,10 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
                     <SelectItem
                       key={c.id}
                       value={c.id}
-                      textValue={`${c.name} (Rp ${formatMoneyAmount(c.pricePerUnit)}/${c.unit})`}
+                      textValue={`${c.name} (Rp ${formatMoneyAmount(c.pricePerUnit)}/${normalizeUnitDisplay(c.unit)})`}
                     >
                       {c.name} (Rp {formatMoneyAmount(c.pricePerUnit)}/
-                      {c.unit})
+                      {normalizeUnitDisplay(c.unit)})
                     </SelectItem>
                   ))}
                 </Select>
@@ -458,7 +459,7 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
                   <Input
                     type="text"
                     inputMode="decimal"
-                    label={`Jumlah ${selectedCategory ? `(${selectedCategory.unit})` : ""}`}
+                    label={`Jumlah ${selectedCategory ? `(${normalizeUnitDisplay(selectedCategory.unit)})` : ""}`}
                     placeholder="0"
                     value={item.quantity}
                     onChange={(e) =>

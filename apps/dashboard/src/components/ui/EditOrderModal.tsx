@@ -31,6 +31,7 @@ import {
   formatMoneyInput,
   parseMoneyInput,
 } from "../../lib/money";
+import { normalizeUnitDisplay } from "../../lib/unit";
 
 interface EditOrderModalProps {
   isOpen: boolean;
@@ -204,9 +205,9 @@ export function EditOrderModal({
                     <SelectItem
                       key={c.id}
                       value={c.id}
-                      textValue={`${c.name} (Rp ${formatMoneyAmount(c.pricePerUnit)}/${c.unit})`}
+                      textValue={`${c.name} (Rp ${formatMoneyAmount(c.pricePerUnit)}/${normalizeUnitDisplay(c.unit)})`}
                     >
-                      {c.name} (Rp {formatMoneyAmount(c.pricePerUnit)}/{c.unit})
+                      {c.name} (Rp {formatMoneyAmount(c.pricePerUnit)}/{normalizeUnitDisplay(c.unit)})
                     </SelectItem>
                   ))}
                 </Select>
@@ -214,7 +215,7 @@ export function EditOrderModal({
                 <Input
                   type="text"
                   inputMode="decimal"
-                  label={`Jumlah ${selectedCategory ? `(${selectedCategory.unit})` : ""}`}
+                  label={`Jumlah ${selectedCategory ? `(${normalizeUnitDisplay(selectedCategory.unit)})` : ""}`}
                   placeholder="0"
                   value={item.quantity}
                   onChange={(e) =>
