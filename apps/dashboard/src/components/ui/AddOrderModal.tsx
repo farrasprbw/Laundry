@@ -20,6 +20,12 @@ import {
 import { Trash2, Plus, Minus, Percent } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import apiClient from "../../lib/api-client";
+import {
+  formatQuantity,
+  isValidQuantity,
+  parseQuantity,
+  sanitizeQuantityInput,
+} from "../../lib/quantity";
 
 interface AddOrderModalProps {
   isOpen: boolean;
@@ -226,7 +232,7 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
   const totalSubtotal = items.reduce((acc, item) => {
     const category = categories.find((c) => c.id === item.categoryId);
     if (category && item.quantity) {
-      return acc + category.pricePerUnit * Number(item.quantity);
+      return acc + category.pricePerUnit * (parseQuantity(item.quantity) ?? 0);
     }
     return acc;
   }, 0);
@@ -266,7 +272,7 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
   const isFormIncomplete =
     !customerId ||
     items.some(
-      (i) => !i.categoryId || !i.quantity || Number(i.quantity) <= 0,
+      (i) => !i.categoryId || !isValidQuantity(i.quantity),
     ) ||
     !paymentMethodId ||
     !paymentStatus;
@@ -285,7 +291,7 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
         customerId,
         items: items.map((i) => ({
           categoryId: i.categoryId,
-          quantity: Number(i.quantity),
+          quantity: parseQuantity(i.quantity) ?? 0,
         })),
         notes: notes || undefined,
         paymentMethodId: paymentMethodId || undefined,
@@ -396,12 +402,12 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
               ? 0.5
               : 1;
             const adjustQuantity = (delta: number) => {
-              const current = Number(item.quantity) || 0;
+              const current = parseQuantity(item.quantity) ?? 0;
               const next = Math.max(
                 quantityStep,
                 Math.round((current + delta) * 10) / 10,
               );
-              updateItem(index, "quantity", String(next));
+              updateItem(index, "quantity", formatQuantity(next));
             };
             return (
               <div
@@ -447,15 +453,17 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
                     <Minus className="h-6 w-6" />
                   </Button>
                   <Input
-                    type="number"
+                    type="text"
                     inputMode="decimal"
                     label={`Jumlah ${selectedCategory ? `(${selectedCategory.unit})` : ""}`}
                     placeholder="0"
-                    step="0.1"
-                    min="0.1"
                     value={item.quantity}
                     onChange={(e) =>
-                      updateItem(index, "quantity", e.target.value)
+                      updateItem(
+                        index,
+                        "quantity",
+                        sanitizeQuantityInput(e.target.value),
+                      )
                     }
                     variant="bordered"
                     className="min-w-0 flex-1 sm:w-32 sm:flex-none"

@@ -15,6 +15,12 @@ import {
   Button,
 } from "@nextui-org/react";
 import { Trash2, Plus } from "lucide-react";
+import {
+  formatQuantity,
+  isValidQuantity,
+  parseQuantity,
+  sanitizeQuantityInput,
+} from "../../lib/quantity";
 
 interface EditOrderModalProps {
   isOpen: boolean;
@@ -51,7 +57,7 @@ export function EditOrderModal({
         setItems(
           order.items.map((i) => ({
             categoryId: i.categoryId,
-            quantity: i.quantity,
+            quantity: formatQuantity(i.quantity),
           }))
         );
       } else {
@@ -71,7 +77,7 @@ export function EditOrderModal({
   const subtotal = items.reduce((acc, item) => {
     const category = categories.find((c) => c.id === item.categoryId);
     if (category && item.quantity) {
-      return acc + category.pricePerUnit * Number(item.quantity);
+      return acc + category.pricePerUnit * (parseQuantity(item.quantity) ?? 0);
     }
     return acc;
   }, 0);
@@ -80,7 +86,7 @@ export function EditOrderModal({
   const totalPrice = Math.max(0, subtotal - currentDiscount);
 
   const isFormIncomplete =
-    items.some((i) => !i.categoryId || !i.quantity || Number(i.quantity) <= 0) ||
+    items.some((i) => !i.categoryId || !isValidQuantity(i.quantity)) ||
     !paymentStatus;
 
   const handleSubmit = () => {
@@ -95,7 +101,7 @@ export function EditOrderModal({
     updateOrder.mutate(
       {
         id: order.id,
-        items: items.map(i => ({ categoryId: i.categoryId, quantity: Number(i.quantity) })),
+        items: items.map(i => ({ categoryId: i.categoryId, quantity: parseQuantity(i.quantity) ?? 0 })),
         notes: notes || undefined,
         paymentMethodId: paymentMethodId || undefined,
         paymentStatus,
@@ -176,13 +182,18 @@ export function EditOrderModal({
                 </Select>
 
                 <Input
-                  type="number"
+                  type="text"
+                  inputMode="decimal"
                   label={`Jumlah ${selectedCategory ? `(${selectedCategory.unit})` : ""}`}
                   placeholder="0"
-                  step="0.1"
-                  min="0.1"
                   value={item.quantity}
-                  onChange={(e) => updateItem(index, "quantity", e.target.value)}
+                  onChange={(e) =>
+                    updateItem(
+                      index,
+                      "quantity",
+                      sanitizeQuantityInput(e.target.value),
+                    )
+                  }
                   variant="bordered"
                   className="w-32"
                 />

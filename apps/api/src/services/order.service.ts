@@ -4,13 +4,16 @@ import {
   eq,
   isNull,
   and,
+  or,
   sql,
   desc,
   ilike,
   gte,
   lte,
   inArray,
+  type SQL,
 } from "drizzle-orm";
+import type { OrderBranchScope } from "./branch.service.js";
 import { generateInvoiceNumber } from "../lib/invoice.js";
 import { categoryService } from "./category.service.js";
 import { whatsappService } from "./whatsapp.service.js";
@@ -36,7 +39,19 @@ interface ListOrdersParams {
   limit?: number;
   dateFrom?: string;
   dateTo?: string;
-  branchId?: string | null;
+  scope?: OrderBranchScope;
+}
+
+/**
+ * SQL condition restricting orders to a branch scope, or undefined when
+ * the scope covers all branches (including legacy unassigned orders).
+ */
+function branchScopeCondition(scope?: OrderBranchScope): SQL | undefined {
+  if (!scope || scope.kind === "all") return undefined;
+  if (scope.includeUnassigned) {
+    return or(eq(orders.branchId, scope.branchId), isNull(orders.branchId));
+  }
+  return eq(orders.branchId, scope.branchId);
 }
 
 export const orderService = {
@@ -48,7 +63,7 @@ export const orderService = {
     limit = 20,
     dateFrom,
     dateTo,
-    branchId,
+    scope,
   }: ListOrdersParams) {
     const offset = (page - 1) * limit;
 
@@ -56,8 +71,9 @@ export const orderService = {
       sql`${isNull(orders.deletedAt)}`,
     ];
 
-    if (branchId) {
-      conditions.push(sql`${orders.branchId} = ${branchId}`);
+    const scopeCondition = branchScopeCondition(scope);
+    if (scopeCondition) {
+      conditions.push(sql`${scopeCondition}`);
     }
 
     if (status) {
@@ -151,10 +167,11 @@ export const orderService = {
     };
   },
 
-  async getById(id: string, branchId?: string | null) {
-    const conditions = [eq(orders.id, id), isNull(orders.deletedAt)];
-    if (branchId) {
-      conditions.push(eq(orders.branchId, branchId));
+  async getById(id: string, scope?: OrderBranchScope) {
+    const conditions: SQL[] = [eq(orders.id, id), isNull(orders.deletedAt)];
+    const scopeCondition = branchScopeCondition(scope);
+    if (scopeCondition) {
+      conditions.push(scopeCondition);
     }
 
     const [result] = await db
@@ -257,8 +274,29 @@ export const orderService = {
     return order;
   },
 
-  async update(id: string, input: Partial<CreateOrderInput>) {
+  async update(id: string, input: Partial<CreateOrderInput>, scope?: OrderBranchScope) {
+    const existingOrder = await this.getById(id, scope);
+    if (!existingOrder) return null;
+
     await db.transaction(async (tx) => {
+      // Re-verify branch scope inside the transaction before mutating
+      // items, so an out-of-scope order can never be partially edited.
+      const scopeCondition = branchScopeCondition(scope);
+      const [scopedOrder] = await tx
+        .select({ id: orders.id })
+        .from(orders)
+        .where(
+          and(
+            eq(orders.id, id),
+            isNull(orders.deletedAt),
+            ...(scopeCondition ? [scopeCondition] : [])
+          )
+        )
+        .limit(1);
+      if (!scopedOrder) {
+        throw new Error("Order not found");
+      }
+
       const updateData: Record<string, unknown> = { updatedAt: new Date() };
 
       if (input.notes !== undefined) updateData.notes = input.notes;
@@ -304,15 +342,21 @@ export const orderService = {
         await tx
           .update(orders)
           .set(updateData)
-          .where(and(eq(orders.id, id), isNull(orders.deletedAt)));
+          .where(
+            and(
+              eq(orders.id, id),
+              isNull(orders.deletedAt),
+              ...(scopeCondition ? [scopeCondition] : [])
+            )
+          );
       }
     });
 
-    return await this.getById(id);
+    return await this.getById(id, scope);
   },
 
-  async updateStatus(id: string, newStatus: string, branchId?: string | null) {
-    const existing = await this.getById(id, branchId);
+  async updateStatus(id: string, newStatus: string, scope?: OrderBranchScope) {
+    const existing = await this.getById(id, scope);
     if (!existing) return null;
 
     // Validate transition
@@ -338,10 +382,17 @@ export const orderService = {
       updateData.takenAt = new Date();
     }
 
+    const scopeCondition = branchScopeCondition(scope);
     const [order] = await db
       .update(orders)
       .set(updateData)
-      .where(and(eq(orders.id, id), isNull(orders.deletedAt)))
+      .where(
+        and(
+          eq(orders.id, id),
+          isNull(orders.deletedAt),
+          ...(scopeCondition ? [scopeCondition] : [])
+        )
+      )
       .returning();
 
     // Auto-send WhatsApp notification if status changed to FINISHED
@@ -355,23 +406,31 @@ export const orderService = {
     return order;
   },
 
-  async updatePayment(id: string, paymentStatus: string, branchId?: string | null) {
-    const existing = await this.getById(id, branchId);
+  async updatePayment(id: string, paymentStatus: string, scope?: OrderBranchScope) {
+    const existing = await this.getById(id, scope);
     if (!existing) return null;
 
+    const scopeCondition = branchScopeCondition(scope);
     const [order] = await db
       .update(orders)
       .set({ paymentStatus, updatedAt: new Date() })
-      .where(and(eq(orders.id, id), isNull(orders.deletedAt)))
+      .where(
+        and(
+          eq(orders.id, id),
+          isNull(orders.deletedAt),
+          ...(scopeCondition ? [scopeCondition] : [])
+        )
+      )
       .returning();
 
     return order;
   },
 
-  async delete(id: string, branchId?: string | null) {
-    const conditions = [eq(orders.id, id), isNull(orders.deletedAt)];
-    if (branchId) {
-      conditions.push(eq(orders.branchId, branchId));
+  async delete(id: string, scope?: OrderBranchScope) {
+    const conditions: SQL[] = [eq(orders.id, id), isNull(orders.deletedAt)];
+    const scopeCondition = branchScopeCondition(scope);
+    if (scopeCondition) {
+      conditions.push(scopeCondition);
     }
 
     const [order] = await db
