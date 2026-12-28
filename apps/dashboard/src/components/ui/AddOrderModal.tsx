@@ -390,7 +390,11 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
             const selectedCategory = categories.find(
               (c) => c.id === item.categoryId,
             );
-            const quantityStep = selectedCategory?.unit === "kg" ? 0.5 : 1;
+            const quantityStep = ["kg", "kilogram"].includes(
+              selectedCategory?.unit?.trim().toLowerCase() ?? "",
+            )
+              ? 0.5
+              : 1;
             const adjustQuantity = (delta: number) => {
               const current = Number(item.quantity) || 0;
               const next = Math.max(
