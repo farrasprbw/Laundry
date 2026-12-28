@@ -85,6 +85,12 @@ export function Customers() {
   const totalPages = customersData?.pagination.totalPages ?? 1;
   const totalItems = customersData?.pagination.total ?? 0;
 
+  // Step back to the last valid page if deletions/filters shrank the
+  // result below the current page.
+  if (customersData && page > totalPages) {
+    setPage(totalPages);
+  }
+
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let value = e.target.value.replace(/\D/g, ""); // Remove non-numeric characters
 

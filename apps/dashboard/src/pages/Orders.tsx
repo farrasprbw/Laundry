@@ -87,6 +87,13 @@ export function Orders() {
   const totalPages = data?.pagination.totalPages || 1;
   const totalItems = data?.pagination.total || 0;
 
+  // If the last row of a later page was deleted (or filters shrank the
+  // result), step back to the last valid page instead of showing an
+  // empty page with a stale page number.
+  if (data && page > totalPages) {
+    setPage(totalPages);
+  }
+
   const updateStatus = useUpdateOrderStatus();
   const updatePaymentStatus = useUpdatePaymentStatus();
   const deleteOrder = useDeleteOrder();

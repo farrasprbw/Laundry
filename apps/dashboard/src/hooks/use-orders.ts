@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { orderService } from "../services/order.service";
 import type { CreateOrderInput, ListOrdersParams } from "../types/api";
+import { invalidateOrderRelatedQueries } from "../lib/query-invalidation";
 
 const ORDERS_KEY = ["orders"] as const;
 
@@ -27,12 +28,7 @@ export function useCreateOrder() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: CreateOrderInput) => orderService.create(input),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ORDERS_KEY });
-      queryClient.invalidateQueries({ queryKey: ["reports"] });
-      queryClient.invalidateQueries({ queryKey: ["customers"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
-    },
+    onSuccess: () => invalidateOrderRelatedQueries(queryClient),
   });
 }
 
@@ -45,9 +41,7 @@ export function useUpdateOrder() {
       ...input
     }: Partial<CreateOrderInput> & { id: string }) =>
       orderService.update(id, input),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ORDERS_KEY });
-    },
+    onSuccess: () => invalidateOrderRelatedQueries(queryClient),
   });
 }
 
@@ -57,12 +51,7 @@ export function useUpdateOrderStatus() {
   return useMutation({
     mutationFn: ({ id, status }: { id: string; status: string }) =>
       orderService.updateStatus(id, status),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ORDERS_KEY });
-      queryClient.invalidateQueries({ queryKey: ["reports"] });
-      queryClient.invalidateQueries({ queryKey: ["customers"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
-    },
+    onSuccess: () => invalidateOrderRelatedQueries(queryClient),
   });
 }
 
@@ -79,12 +68,7 @@ export function useUpdatePaymentStatus() {
       paymentStatus: string;
       paymentMethodId?: string | null;
     }) => orderService.updatePaymentStatus(id, paymentStatus, paymentMethodId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ORDERS_KEY });
-      queryClient.invalidateQueries({ queryKey: ["reports"] });
-      queryClient.invalidateQueries({ queryKey: ["customers"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
-    },
+    onSuccess: () => invalidateOrderRelatedQueries(queryClient),
   });
 }
 
@@ -93,12 +77,7 @@ export function useDeleteOrder() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => orderService.remove(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ORDERS_KEY });
-      queryClient.invalidateQueries({ queryKey: ["reports"] });
-      queryClient.invalidateQueries({ queryKey: ["customers"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
-    },
+    onSuccess: () => invalidateOrderRelatedQueries(queryClient),
   });
 }
 

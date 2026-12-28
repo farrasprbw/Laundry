@@ -10,7 +10,8 @@ import {
   Spinner,
 } from "@nextui-org/react";
 import type { Order } from "../../types/api";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+import { useUpdateOrderStatus } from "../../hooks/use-orders";
 import { useAlert } from "../../contexts/AlertContext";
 import { formatQuantity } from "../../lib/quantity";
 import { normalizeUnitDisplay } from "../../lib/unit";
@@ -18,7 +19,6 @@ import { normalizeUnitDisplay } from "../../lib/unit";
 export function WorkerDashboard() {
   const [selectedTab, setSelectedTab] = useState("process");
   const [processedOrderIds, setProcessedOrderIds] = useState<Set<string>>(new Set());
-  const queryClient = useQueryClient();
   const { showAlert } = useAlert();
 
   const { data: processOrdersData, isLoading: loadingProcess } = useQuery({
@@ -43,26 +43,20 @@ export function WorkerDashboard() {
     refetchInterval: 15000,
   });
 
-  const updateStatus = useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: string }) => {
-      await apiClient.patch(`/orders/${id}/status`, { status });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["orders"] });
-    },
-    onError: (err: unknown) => {
+  // Shared mutation: invalidates (and awaits refetch of) orders/customers/
+  // dashboard/receivables/reports, so both task tabs update immediately
+  // instead of waiting for the 15s refetch interval.
+  const updateStatus = useUpdateOrderStatus();
+
+  const handleUpdateStatus = async (id: string, newStatus: string) => {
+    try {
+      await updateStatus.mutateAsync({ id, status: newStatus });
+      showAlert("Status cucian berhasil diperbarui", "success");
+      setProcessedOrderIds(prev => new Set(prev).add(`${id}-${newStatus}`));
+    } catch (err: unknown) {
       const error = err as import("axios").AxiosError<{ error: string }>;
       showAlert(error.response?.data?.error || "Gagal mengubah status", "danger");
-    },
-  });
-
-  const handleUpdateStatus = (id: string, newStatus: string) => {
-    updateStatus.mutate({ id, status: newStatus }, {
-      onSuccess: () => {
-        showAlert("Status cucian berhasil diperbarui", "success");
-        setProcessedOrderIds(prev => new Set(prev).add(`${id}-${newStatus}`));
-      }
-    });
+    }
   };
 
   const getStatusLabel = (status: string) => {

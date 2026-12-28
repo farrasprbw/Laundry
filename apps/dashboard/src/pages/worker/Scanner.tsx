@@ -8,12 +8,14 @@ import { usePrinter } from "../../hooks/use-printer";
 import type { ReceiptData } from "../../utils/receipt-builder";
 import { formatQuantity } from "../../lib/quantity";
 import { normalizeUnitDisplay } from "../../lib/unit";
+import { useUpdateOrderStatus } from "../../hooks/use-orders";
 
 export function Scanner() {
   const [scannedResult, setScannedResult] = useState<string | null>(null);
   const [scannedOrder, setScannedOrder] = useState<Order | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { showAlert } = useAlert();
+  const updateOrderStatus = useUpdateOrderStatus();
   const [error, setError] = useState<string | null>(null);
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const regionId = "qr-reader";
@@ -105,7 +107,9 @@ export function Scanner() {
   const handleUpdateStatus = async (id: string, newStatus: Order["status"]) => {
     setIsLoading(true);
     try {
-      await apiClient.patch(`/orders/${id}/status`, { status: newStatus });
+      // Shared mutation so order lists/task tabs invalidate + refetch
+      // immediately instead of showing the pre-scan status.
+      await updateOrderStatus.mutateAsync({ id, status: newStatus });
       setScannedOrder((prev) => (prev ? { ...prev, status: newStatus } : null));
       showAlert("Status pesanan berhasil diperbarui", "success");
     } catch (err: unknown) {

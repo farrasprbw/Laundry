@@ -35,9 +35,10 @@ export function useSendReminder() {
   
   return useMutation({
     mutationFn: (customerId: string) => receivableService.sendReminder(customerId),
-    onSuccess: () => {
-      // We might want to invalidate something if we track "last reminded at" in the future
-      queryClient.invalidateQueries({ queryKey: ["receivables"] });
+    onSuccess: async () => {
+      // Await so the visible receivables list is fresh when the
+      // mutation resolves (e.g. if "last reminded at" is tracked later).
+      await queryClient.invalidateQueries({ queryKey: ["receivables"] });
     }
   });
 }

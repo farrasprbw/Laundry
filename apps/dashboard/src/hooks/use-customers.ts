@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { customerService } from "../services/customer.service";
 import type { CreateCustomerInput, ListCustomersParams } from "../types/api";
+import { invalidateCustomerRelatedQueries } from "../lib/query-invalidation";
 
 const CUSTOMERS_KEY = ["customers"] as const;
 
@@ -26,9 +27,7 @@ export function useCreateCustomer() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: CreateCustomerInput) => customerService.create(input),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: CUSTOMERS_KEY });
-    },
+    onSuccess: () => invalidateCustomerRelatedQueries(queryClient),
   });
 }
 
@@ -41,9 +40,7 @@ export function useUpdateCustomer() {
       ...input
     }: Partial<CreateCustomerInput> & { id: string }) =>
       customerService.update(id, input),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: CUSTOMERS_KEY });
-    },
+    onSuccess: () => invalidateCustomerRelatedQueries(queryClient),
   });
 }
 
@@ -52,8 +49,6 @@ export function useDeleteCustomer() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => customerService.remove(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: CUSTOMERS_KEY });
-    },
+    onSuccess: () => invalidateCustomerRelatedQueries(queryClient),
   });
 }
