@@ -6,7 +6,7 @@ const DEFAULT_SETTINGS = {
   store_name: "MAXPRESS LAUNDROMAT",
   store_address: "Apt. Rajawali, Jakarta Pusat",
   store_address_full: "Apartment Amethys Jalan Rajawali Selatan Gunung Sahari Utara Jakarta Pusat",
-  store_phone: "0812-9678-8330",
+  store_phone: "0823-4338-5680",
   store_logo_url: "https://lh3.googleusercontent.com/p/AF1QipN32b0TofR28tK1Nq-bUeD_v4fVjA_Q2yJdXX1I=s1360-w1360-h1020",
   bank_account: "BCA 6565125439 a/n NUR PUJI LESTARI",
   store_maps_url: "https://maps.app.goo.gl/afsmCB3yMtwHF4g26",
