@@ -16,6 +16,7 @@ import {
 import type { OrderBranchScope } from "./branch.service.js";
 import { generateInvoiceNumber } from "../lib/invoice.js";
 import { categoryService } from "./category.service.js";
+import { normalizeCategoryMinQuantity } from "../lib/category.js";
 import { whatsappService } from "./whatsapp.service.js";
 import { env } from "../env.js";
 
@@ -65,6 +66,31 @@ function normalizePaymentStatus(
     throw new Error("Status pembayaran tidak valid");
   }
   return status;
+}
+
+/** Format a quantity with the Indonesian comma decimal: 2.5 -> "2,5". */
+function formatQuantityId(value: number): string {
+  return String(value).replace(".", ",");
+}
+
+/**
+ * Validate one order item against its category: quantity must be a
+ * positive number and, when the service has a minimum (e.g. 2,5 kg),
+ * at least that minimum.
+ */
+function validateItemQuantity(
+  category: { name: string; unit: string; minQuantity?: number | string | null },
+  quantity: number
+): void {
+  if (!Number.isFinite(quantity) || quantity <= 0) {
+    throw new Error(`Jumlah untuk ${category.name} harus lebih dari 0`);
+  }
+  const minQuantity = Number(category.minQuantity ?? 0);
+  if (minQuantity > 0 && quantity < minQuantity - 1e-9) {
+    throw new Error(
+      `${category.name} minimum ${formatQuantityId(minQuantity)} ${category.unit}`
+    );
+  }
 }
 
 function isLegacyUnpaidMethodName(name: string): boolean {
@@ -201,7 +227,7 @@ export const orderService = {
           .filter((i) => i.orderId === row.order.id)
           .map((i) => ({
             ...i.item,
-            category: i.category,
+            category: normalizeCategoryMinQuantity(i.category),
           }));
         return {
           ...row.order,
@@ -252,7 +278,10 @@ export const orderService = {
       ...result.order,
       customer: result.customer,
       paymentMethod: result.paymentMethod,
-      items: itemsData.map((i) => ({ ...i.item, category: i.category })),
+      items: itemsData.map((i) => ({
+        ...i.item,
+        category: normalizeCategoryMinQuantity(i.category),
+      })),
     };
   },
 
@@ -271,6 +300,7 @@ export const orderService = {
       if (!category) {
         throw new Error(`Category ${item.categoryId} not found`);
       }
+      validateItemQuantity(category, item.quantity);
       const subtotal = Math.round(item.quantity * category.pricePerUnit);
       totalSubtotal += subtotal;
       itemsToInsert.push({
@@ -394,6 +424,7 @@ export const orderService = {
         for (const item of input.items) {
           const category = await categoryService.getById(item.categoryId);
           if (!category) throw new Error(`Category ${item.categoryId} not found`);
+          validateItemQuantity(category, item.quantity);
           const subtotal = Math.round(item.quantity * category.pricePerUnit);
           totalSubtotal += subtotal;
           newItemsToInsert.push({

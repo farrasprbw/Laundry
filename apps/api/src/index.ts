@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { env } from "./env.js";
-import { db } from "./db/index.js";
+import { ensureCategoryMinQuantityColumn } from "./db/index.js";
 import { sql } from "drizzle-orm";
 
 // Route imports
@@ -37,6 +37,19 @@ app.use(express.json());
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
   });
+
+// Ensure categories.min_quantity exists before any route queries
+// categories (serverless deploys have no migration step). Health check
+// above stays independent; on failure we log and let the route surface
+// its own error, and the next request retries the guard.
+app.use("/api", async (_req, _res, next) => {
+  try {
+    await ensureCategoryMinQuantityColumn();
+  } catch (err) {
+    console.error("[DB] Failed to ensure categories.min_quantity:", err);
+  }
+  next();
+});
 
 // ── Routes ──
 app.use("/api/public", publicRoutes);

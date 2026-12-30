@@ -109,6 +109,9 @@ export const categories = pgTable("categories", {
   icon: text("icon").notNull().default("styler"), // Material Symbol name
   pricePerUnit: integer("price_per_unit").notNull(), // in Rupiah (e.g. 7000 = Rp 7.000)
   unit: text("unit").notNull().default("kg"), // kg | pcs | unit
+  minQuantity: numeric("min_quantity", { precision: 10, scale: 2 })
+    .notNull()
+    .default("0"), // 0 = no minimum; e.g. "2.50" kg
   estimatedDurationDays: integer("estimated_duration_days").notNull(),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),

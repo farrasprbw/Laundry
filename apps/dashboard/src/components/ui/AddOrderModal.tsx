@@ -272,15 +272,35 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
   const totalDiscount = promoDiscount + pointsDiscount;
   const grandTotal = Math.max(0, totalSubtotal - totalDiscount);
 
+  const minQuantityOf = (categoryId: string) =>
+    categories.find((c) => c.id === categoryId)?.minQuantity ?? 0;
+  const itemBelowMinimum = (i: { categoryId: string; quantity: string }) => {
+    const min = minQuantityOf(i.categoryId);
+    const qty = parseQuantity(i.quantity);
+    return min > 0 && qty !== null && qty < min;
+  };
+  const belowMinimumItem = items.find(itemBelowMinimum);
+
   const isFormIncomplete =
     !customerId ||
     items.some(
       (i) => !i.categoryId || !isValidQuantity(i.quantity),
     ) ||
+    items.some(itemBelowMinimum) ||
     (paymentStatus === "PAID" && !paymentMethodId) ||
     !paymentStatus;
 
   const handleSubmit = () => {
+    if (belowMinimumItem) {
+      const category = categories.find(
+        (c) => c.id === belowMinimumItem.categoryId,
+      );
+      showAlert(
+        `${category?.name ?? "Layanan"} minimum ${formatQuantity(minQuantityOf(belowMinimumItem.categoryId))} ${normalizeUnitDisplay(category?.unit ?? "")}.`,
+        "warning",
+      );
+      return;
+    }
     if (isFormIncomplete) {
       showAlert(
         "Mohon lengkapi semua data wajib (Pelanggan, Layanan, Berat/Jumlah, dan Metode Pembayaran jika lunas) dengan benar.",
@@ -341,6 +361,15 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
   ) => {
     const newItems = [...items];
     newItems[index][field] = value;
+    // Choosing a service with a minimum starts the quantity at that
+    // minimum when the current quantity is empty or below it.
+    if (field === "categoryId") {
+      const min = minQuantityOf(value);
+      const qty = parseQuantity(newItems[index].quantity);
+      if (min > 0 && (qty === null || qty < min)) {
+        newItems[index].quantity = formatQuantity(min);
+      }
+    }
     setItems(newItems);
   };
 
@@ -405,10 +434,17 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
             )
               ? 0.5
               : 1;
+            const minQuantity = selectedCategory?.minQuantity ?? 0;
+            const parsedQuantity = parseQuantity(item.quantity);
+            const belowMinimum =
+              minQuantity > 0 &&
+              parsedQuantity !== null &&
+              parsedQuantity < minQuantity;
             const adjustQuantity = (delta: number) => {
               const current = parseQuantity(item.quantity) ?? 0;
               const next = Math.max(
                 quantityStep,
+                minQuantity,
                 Math.round((current + delta) * 10) / 10,
               );
               updateItem(index, "quantity", formatQuantity(next));
@@ -470,6 +506,17 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
                       )
                     }
                     variant="bordered"
+                    isInvalid={belowMinimum}
+                    errorMessage={
+                      belowMinimum
+                        ? `Minimum ${formatQuantity(minQuantity)} ${normalizeUnitDisplay(selectedCategory?.unit ?? "")}`
+                        : undefined
+                    }
+                    description={
+                      !belowMinimum && minQuantity > 0
+                        ? `Minimum ${formatQuantity(minQuantity)} ${normalizeUnitDisplay(selectedCategory?.unit ?? "")}`
+                        : undefined
+                    }
                     className="min-w-0 flex-1 sm:w-32 sm:flex-none"
                     classNames={{
                       input: "text-center text-lg font-semibold",

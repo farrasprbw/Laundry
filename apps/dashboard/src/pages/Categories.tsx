@@ -10,6 +10,7 @@ import { useAlert } from '../contexts/AlertContext';
 import { MoneyInput } from '../components/ui/MoneyInput';
 import { formatMoneyInput, formatRupiah, parseMoneyInput } from '../lib/money';
 import { normalizeUnitDisplay } from '../lib/unit';
+import { formatQuantity, parseQuantity, sanitizeQuantityInput } from '../lib/quantity';
 
 const CARD_THEMES = [
   { lightBg: 'bg-primary/5', containerBg: 'bg-primary-container', iconColor: 'text-primary' },
@@ -44,6 +45,7 @@ export function Categories() {
   const [price, setPrice] = useState('');
   const [unit, setUnit] = useState('kg');
   const [estimatedDays, setEstimatedDays] = useState('1');
+  const [minQuantity, setMinQuantity] = useState('0');
 
   const openAddModal = () => {
     setEditingCategory(null);
@@ -52,6 +54,7 @@ export function Categories() {
     setPrice('');
     setUnit('kg');
     setEstimatedDays('1');
+    setMinQuantity('0');
     setIsModalOpen(true);
   };
 
@@ -62,6 +65,7 @@ export function Categories() {
     setPrice(formatMoneyInput(category.pricePerUnit));
     setUnit(normalizeUnitDisplay(category.unit) || 'kg');
     setEstimatedDays(category.estimatedDurationDays.toString());
+    setMinQuantity(formatQuantity(category.minQuantity ?? 0));
     setIsModalOpen(true);
   };
 
@@ -70,8 +74,11 @@ export function Categories() {
     setIsDeleteModalOpen(true);
   };
 
+  const parsedMinQuantity = parseQuantity(minQuantity);
+  const isMinQuantityValid = parsedMinQuantity !== null && parsedMinQuantity >= 0;
+
   const handleSubmit = () => {
-    if (!name || parseMoneyInput(price) <= 0) return;
+    if (!name || parseMoneyInput(price) <= 0 || !isMinQuantityValid) return;
 
     const payload = {
       name,
@@ -79,6 +86,7 @@ export function Categories() {
       icon: getCategoryIcon(name),
       pricePerUnit: parseMoneyInput(price),
       unit,
+      minQuantity: parsedMinQuantity ?? 0,
       estimatedDurationDays: Number(estimatedDays)
     };
 
@@ -198,6 +206,14 @@ export function Categories() {
                       <span className="material-symbols-outlined text-[18px]">timer</span>
                       <span className="text-label-md font-label-md">{category.estimatedDurationDays} Hari</span>
                     </div>
+                    {(category.minQuantity ?? 0) > 0 && (
+                      <div className="flex items-center gap-2 text-on-surface-variant">
+                        <span className="material-symbols-outlined text-[18px]">scale</span>
+                        <span className="text-label-md font-label-md">
+                          Minimum {formatQuantity(category.minQuantity)} {normalizeUnitDisplay(category.unit)}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -212,7 +228,7 @@ export function Categories() {
         onClose={() => setIsModalOpen(false)}
         title={editingCategory ? "Edit Kategori" : "Tambah Kategori Baru"}
         onSubmit={handleSubmit}
-        isSubmitDisabled={!name || parseMoneyInput(price) <= 0 || createCategory.isPending || updateCategory.isPending}
+        isSubmitDisabled={!name || parseMoneyInput(price) <= 0 || !isMinQuantityValid || createCategory.isPending || updateCategory.isPending}
         isLoading={createCategory.isPending || updateCategory.isPending}
       >
         <div className="flex flex-col gap-4">
@@ -259,6 +275,22 @@ export function Categories() {
               <SelectItem key="unit" value="unit">Per Unit (/unit)</SelectItem>
             </Select>
           </div>
+
+          <Input
+            type="text"
+            inputMode="decimal"
+            label="Minimum Jumlah"
+            placeholder="0"
+            description="0 = tanpa minimum. Contoh: 2,5"
+            value={minQuantity}
+            onChange={(e) => setMinQuantity(sanitizeQuantityInput(e.target.value))}
+            isInvalid={!isMinQuantityValid}
+            errorMessage={!isMinQuantityValid ? "Isi angka 0 atau lebih, contoh 2,5" : undefined}
+            endContent={
+              <span className="text-default-400 text-small">{normalizeUnitDisplay(unit)}</span>
+            }
+            variant="bordered"
+          />
 
           <Input
             type="number"

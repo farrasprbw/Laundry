@@ -114,12 +114,32 @@ export function EditOrderModal({
   const currentDiscount = parseMoneyInput(discount);
   const totalPrice = Math.max(0, subtotal - currentDiscount);
 
+  const minQuantityOf = (categoryId: string) =>
+    categories.find((c) => c.id === categoryId)?.minQuantity ?? 0;
+  const itemBelowMinimum = (i: { categoryId: string; quantity: string }) => {
+    const min = minQuantityOf(i.categoryId);
+    const qty = parseQuantity(i.quantity);
+    return min > 0 && qty !== null && qty < min;
+  };
+  const belowMinimumItem = items.find(itemBelowMinimum);
+
   const isFormIncomplete =
     items.some((i) => !i.categoryId || !isValidQuantity(i.quantity)) ||
+    items.some(itemBelowMinimum) ||
     (paymentStatus === "PAID" && !paymentMethodId) ||
     !paymentStatus;
 
   const handleSubmit = () => {
+    if (belowMinimumItem) {
+      const category = categories.find(
+        (c) => c.id === belowMinimumItem.categoryId,
+      );
+      showAlert(
+        `${category?.name ?? "Layanan"} minimum ${formatQuantity(minQuantityOf(belowMinimumItem.categoryId))} ${normalizeUnitDisplay(category?.unit ?? "")}.`,
+        "warning",
+      );
+      return;
+    }
     if (!order || isFormIncomplete) {
       showAlert(
         "Mohon lengkapi data wajib (Layanan, Jumlah, Status Pembayaran, dan Metode Pembayaran jika lunas) dengan benar.",
@@ -163,6 +183,15 @@ export function EditOrderModal({
   const updateItem = (index: number, field: "categoryId" | "quantity", value: string) => {
     const newItems = [...items];
     newItems[index][field] = value;
+    // Choosing a service with a minimum starts the quantity at that
+    // minimum when the current quantity is empty or below it.
+    if (field === "categoryId") {
+      const min = minQuantityOf(value);
+      const qty = parseQuantity(newItems[index].quantity);
+      if (min > 0 && (qty === null || qty < min)) {
+        newItems[index].quantity = formatQuantity(min);
+      }
+    }
     setItems(newItems);
   };
 
@@ -190,6 +219,12 @@ export function EditOrderModal({
         <div className="flex flex-col gap-2">
           {items.map((item, index) => {
             const selectedCategory = categories.find((c) => c.id === item.categoryId);
+            const minQuantity = selectedCategory?.minQuantity ?? 0;
+            const parsedQuantity = parseQuantity(item.quantity);
+            const belowMinimum =
+              minQuantity > 0 &&
+              parsedQuantity !== null &&
+              parsedQuantity < minQuantity;
             return (
               <div key={index} className="flex gap-2 items-start">
                 <Select
@@ -226,6 +261,17 @@ export function EditOrderModal({
                     )
                   }
                   variant="bordered"
+                  isInvalid={belowMinimum}
+                  errorMessage={
+                    belowMinimum
+                      ? `Minimum ${formatQuantity(minQuantity)} ${normalizeUnitDisplay(selectedCategory?.unit ?? "")}`
+                      : undefined
+                  }
+                  description={
+                    !belowMinimum && minQuantity > 0
+                      ? `Minimum ${formatQuantity(minQuantity)} ${normalizeUnitDisplay(selectedCategory?.unit ?? "")}`
+                      : undefined
+                  }
                   className="w-32"
                 />
 

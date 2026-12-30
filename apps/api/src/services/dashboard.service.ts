@@ -1,6 +1,7 @@
 import { db } from "../db/index.js";
 import { orders, expenses, customers, categories } from "../db/schema.js";
 import { eq, isNull, and, gte, lte, sql, desc, inArray } from "drizzle-orm";
+import { normalizeCategoryMinQuantity } from "../lib/category.js";
 
 export const dashboardService = {
   /**
@@ -116,7 +117,10 @@ export const dashboardService = {
     return data.map((row) => {
       const items = itemsData
         .filter((i) => i.orderId === row.order.id)
-        .map((i) => ({ ...i.item, category: i.category }));
+        .map((i) => ({
+          ...i.item,
+          category: normalizeCategoryMinQuantity(i.category),
+        }));
       return {
         ...row.order,
         customer: row.customer,

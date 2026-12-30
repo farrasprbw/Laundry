@@ -25,6 +25,7 @@ export interface Category {
   icon: string;
   pricePerUnit: number;
   unit: string; // kg | pcs | unit
+  minQuantity: number; // 0 = no minimum, e.g. 2.5 kg
   estimatedDurationDays: number;
   isActive: boolean;
   createdAt: string;
@@ -66,6 +67,7 @@ export interface Order {
       id: string;
       name: string;
       unit: string;
+      minQuantity?: number;
       estimatedDurationDays?: number;
     } | null;
   }[];
@@ -173,6 +175,7 @@ export interface CreateCategoryInput {
   icon?: string;
   pricePerUnit: number;
   unit: string;
+  minQuantity?: number; // 0 = no minimum
   estimatedDurationDays: number;
 }
 

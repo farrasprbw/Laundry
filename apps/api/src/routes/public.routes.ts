@@ -3,6 +3,7 @@ import { db } from "../db/index.js";
 import { orders, customers, categories, paymentMethods } from "../db/schema.js";
 import { eq, and, isNull } from "drizzle-orm";
 import { settingsService } from "../services/settings.service.js";
+import { normalizeCategoryMinQuantity } from "../lib/category.js";
 import type { Request, Response } from "express";
 
 const router = Router();
@@ -68,6 +69,7 @@ router.get("/invoice/:invoiceNumber", async (req: Request, res: Response) => {
           description: categories.description,
           pricePerUnit: categories.pricePerUnit,
           unit: categories.unit,
+          minQuantity: categories.minQuantity,
           estimatedDurationDays: categories.estimatedDurationDays,
         },
       })
@@ -79,7 +81,10 @@ router.get("/invoice/:invoiceNumber", async (req: Request, res: Response) => {
       ...result.order,
       customer: result.customer,
       paymentMethod: result.paymentMethod,
-      items: itemsData.map((i) => ({ ...i.item, category: i.category })),
+      items: itemsData.map((i) => ({
+        ...i.item,
+        category: normalizeCategoryMinQuantity(i.category),
+      })),
     });
   } catch (err) {
     console.error("Failed to fetch invoice:", err);
