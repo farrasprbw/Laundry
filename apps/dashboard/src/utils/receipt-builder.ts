@@ -371,6 +371,8 @@ export function buildLaundryReceipt(data: ReceiptData, storeConfig: StoreConfig)
 
   // ── QR Code ──
   rb.align('center')
+    .line('Puas dengan hasilnya?')
+    .line('Scan untuk ulasan Google')
     .qrCode(storeConfig.qrCodeUrl, 6)
     .emptyLine();
 

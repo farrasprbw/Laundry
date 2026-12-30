@@ -9,7 +9,7 @@ const DEFAULT_SETTINGS = {
   store_phone: "0812-9678-8330",
   store_logo_url: "https://lh3.googleusercontent.com/p/AF1QipN32b0TofR28tK1Nq-bUeD_v4fVjA_Q2yJdXX1I=s1360-w1360-h1020",
   bank_account: "BCA 6565125439 a/n NUR PUJI LESTARI",
-  store_maps_url: "https://maps.app.goo.gl/6EtkVKWEwRKrLwSK6",
+  store_maps_url: "https://maps.app.goo.gl/afsmCB3yMtwHF4g26",
   store_disclaimer: "Pengambilan barang harus disertai invoice.|Klaim berlaku 24 jam setelah barang diambil.|Kain luntur, berkerut karna sifat kain diluar tanggung jawab kami.|Cucian yang tidak diambil dalam waktu 1 bulan bila rusak / hilang bukan tanggung jawab kami.",
 };
 
