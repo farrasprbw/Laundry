@@ -253,7 +253,7 @@ export function Customers() {
       <div className="bg-surface-container-lowest rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-outline-variant/20 overflow-hidden flex flex-col p-6">
         <div className="overflow-x-auto w-full">
           <Table
-            aria-label="Customers Table"
+            aria-label="Tabel Pelanggan"
             removeWrapper
             shadow="none"
             className="min-w-max w-full"
@@ -270,10 +270,10 @@ export function Customers() {
                 Alamat
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider text-center">
-                Poin & Tier
+                Poin & Tingkat
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider text-center">
-                Total Order
+                Total Pesanan
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider text-right">
                 Aksi
@@ -356,13 +356,19 @@ export function Customers() {
                   </TableCell>
                   <TableCell className="text-center">
                     <div className="flex flex-col items-center gap-1">
-                      <span className="text-body-md font-bold text-primary">{customer.points || 0} pts</span>
+                      <span className="text-body-md font-bold text-primary">{customer.points || 0} poin</span>
                       <Chip
                         size="sm"
                         variant="flat"
                         color={customer.tier === 'Gold' ? 'warning' : customer.tier === 'Silver' ? 'secondary' : 'default'}
                       >
-                        {customer.tier || 'Bronze'}
+                        {customer.tier === 'Gold'
+                          ? 'Emas'
+                          : customer.tier === 'Silver'
+                            ? 'Perak'
+                            : customer.tier === 'Bronze'
+                              ? 'Perunggu'
+                              : customer.tier || 'Perunggu'}
                       </Chip>
                     </div>
                   </TableCell>
@@ -376,12 +382,12 @@ export function Customers() {
                           : "default"
                       }
                     >
-                      {customer.orderCount || 0} Orders
+                      {customer.orderCount || 0} Pesanan
                     </Chip>
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-2">
-                      <Tooltip content="Edit">
+                      <Tooltip content="Ubah">
                         <Button
                           isIconOnly
                           size="sm"
@@ -444,7 +450,7 @@ export function Customers() {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={isEditMode ? "Edit Pelanggan" : "Tambah Pelanggan Baru"}
+        title={isEditMode ? "Ubah Pelanggan" : "Tambah Pelanggan Baru"}
         onSubmit={handleSubmit}
         isSubmitDisabled={
           !formData.name ||

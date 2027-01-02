@@ -35,17 +35,17 @@ router.get("/", requireAuth, async (_req: AuthRequest, res: Response) => {
     const categories = await categoryService.listActive();
     res.json(categories);
   } catch (err) {
-    res.status(500).json({ error: "Failed to list categories" });
+    res.status(500).json({ error: "Gagal memuat daftar kategori" });
   }
 });
 
 router.get("/:id", requireAuth, async (req: AuthRequest, res: Response) => {
   try {
     const category = await categoryService.getById(req.params.id as string);
-    if (!category) { res.status(404).json({ error: "Category not found" }); return; }
+    if (!category) { res.status(404).json({ error: "Kategori tidak ditemukan" }); return; }
     res.json(category);
   } catch (err) {
-    res.status(500).json({ error: "Failed to get category" });
+    res.status(500).json({ error: "Gagal memuat kategori" });
   }
 });
 
@@ -54,7 +54,7 @@ router.post("/", requireAuth, requireRole("admin", "super_admin"), async (req: A
   try {
     const { name, description, icon, pricePerUnit, unit, estimatedDurationDays } = req.body;
     if (!name || !pricePerUnit || !unit || !estimatedDurationDays) {
-      res.status(400).json({ error: "Missing required fields: name, pricePerUnit, unit, estimatedDurationDays" }); return;
+      res.status(400).json({ error: "Data wajib belum lengkap: name, pricePerUnit, unit, estimatedDurationDays" }); return;
     }
     const minQuantity = parseMinQuantity(req.body.minQuantity);
     if (minQuantity === null) {
@@ -66,7 +66,7 @@ router.post("/", requireAuth, requireRole("admin", "super_admin"), async (req: A
     });
     res.status(201).json(category);
   } catch (err) {
-    res.status(500).json({ error: "Failed to create category" });
+    res.status(500).json({ error: "Gagal membuat kategori" });
   }
 });
 
@@ -86,20 +86,20 @@ router.put("/:id", requireAuth, requireRole("admin", "super_admin"), async (req:
       ...(estimatedDurationDays !== undefined ? { estimatedDurationDays } : {}),
       ...(minQuantity !== undefined ? { minQuantity } : {}),
     });
-    if (!category) { res.status(404).json({ error: "Category not found" }); return; }
+    if (!category) { res.status(404).json({ error: "Kategori tidak ditemukan" }); return; }
     res.json(category);
   } catch (err) {
-    res.status(500).json({ error: "Failed to update category" });
+    res.status(500).json({ error: "Gagal memperbarui kategori" });
   }
 });
 
 router.delete("/:id", requireAuth, requireRole("admin", "super_admin"), async (req: AuthRequest, res: Response) => {
   try {
     const category = await categoryService.delete(req.params.id as string);
-    if (!category) { res.status(404).json({ error: "Category not found" }); return; }
-    res.json({ message: "Category deleted", category });
+    if (!category) { res.status(404).json({ error: "Kategori tidak ditemukan" }); return; }
+    res.json({ message: "Kategori berhasil dihapus", category });
   } catch (err) {
-    res.status(500).json({ error: "Failed to delete category" });
+    res.status(500).json({ error: "Gagal menghapus kategori" });
   }
 });
 

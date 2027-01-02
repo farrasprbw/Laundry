@@ -13,7 +13,7 @@ router.get("/", async (req: Request, res: Response) => {
     const settings = await settingsService.getAll();
     res.json(settings);
   } catch (err) {
-    res.status(500).json({ error: "Failed to get settings" });
+    res.status(500).json({ error: "Gagal memuat pengaturan" });
   }
 });
 
@@ -27,7 +27,7 @@ router.put("/", requireRole("admin", "super_admin"), async (req: Request, res: R
     const updatedSettings = await settingsService.getAll();
     res.json(updatedSettings);
   } catch (err) {
-    res.status(500).json({ error: "Failed to update settings" });
+    res.status(500).json({ error: "Gagal memperbarui pengaturan" });
   }
 });
 

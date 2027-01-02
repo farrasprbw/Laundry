@@ -24,7 +24,7 @@ router.get("/settings", async (_req: Request, res: Response) => {
     res.json(publicSettings);
   } catch (err) {
     console.error("Failed to fetch public settings:", err);
-    res.status(500).json({ error: "Failed to fetch settings" });
+    res.status(500).json({ error: "Gagal memuat pengaturan" });
   }
 });
 
@@ -56,7 +56,7 @@ router.get("/invoice/:invoiceNumber", async (req: Request, res: Response) => {
       );
 
     if (!result) {
-      res.status(404).json({ error: "Invoice not found" });
+      res.status(404).json({ error: "Invoice tidak ditemukan" });
       return;
     }
 
@@ -88,7 +88,7 @@ router.get("/invoice/:invoiceNumber", async (req: Request, res: Response) => {
     });
   } catch (err) {
     console.error("Failed to fetch invoice:", err);
-    res.status(500).json({ error: "Failed to fetch invoice" });
+    res.status(500).json({ error: "Gagal memuat invoice" });
   }
 });
 
@@ -103,7 +103,7 @@ router.post(
       if (!rating || typeof rating !== "number" || rating < 1 || rating > 5) {
         res
           .status(400)
-          .json({ error: "Rating must be a number between 1 and 5" });
+          .json({ error: "Penilaian harus berupa angka 1 sampai 5" });
         return;
       }
 
@@ -119,13 +119,13 @@ router.post(
         );
 
       if (!existing) {
-        res.status(404).json({ error: "Invoice not found" });
+        res.status(404).json({ error: "Invoice tidak ditemukan" });
         return;
       }
 
       // Check if already rated
       if (existing.rating !== null) {
-        res.status(400).json({ error: "Rating already submitted" });
+        res.status(400).json({ error: "Penilaian sudah pernah dikirim" });
         return;
       }
 
@@ -136,10 +136,10 @@ router.post(
         .where(eq(orders.id, existing.id))
         .returning();
 
-      res.json({ message: "Rating submitted successfully", rating: updated.rating });
+      res.json({ message: "Penilaian berhasil dikirim", rating: updated.rating });
     } catch (err) {
       console.error("Failed to submit rating:", err);
-      res.status(500).json({ error: "Failed to submit rating" });
+      res.status(500).json({ error: "Gagal mengirim penilaian" });
     }
   }
 );

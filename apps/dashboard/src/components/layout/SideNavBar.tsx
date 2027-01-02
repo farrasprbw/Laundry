@@ -12,16 +12,16 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { to: '/dashboard', icon: 'dashboard', label: 'Dashboard', roles: ['super_admin', 'admin'] },
-  { to: '/orders', icon: 'inventory_2', label: 'Orders', roles: ['super_admin', 'admin', 'worker'] },
-  { to: '/customers', icon: 'group', label: 'Customers', roles: ['super_admin', 'admin'] },
-  { to: '/categories', icon: 'category', label: 'Categories', roles: ['super_admin', 'admin'] },
-  { to: '/expenses', icon: 'payments', label: 'Expenses', roles: ['super_admin', 'admin'] },
-  { to: '/payment-methods', icon: 'account_balance_wallet', label: 'Payment Methods', roles: ['super_admin', 'admin'] },
+  { to: '/orders', icon: 'inventory_2', label: 'Pesanan', roles: ['super_admin', 'admin', 'worker'] },
+  { to: '/customers', icon: 'group', label: 'Pelanggan', roles: ['super_admin', 'admin'] },
+  { to: '/categories', icon: 'category', label: 'Layanan', roles: ['super_admin', 'admin'] },
+  { to: '/expenses', icon: 'payments', label: 'Pengeluaran', roles: ['super_admin', 'admin'] },
+  { to: '/payment-methods', icon: 'account_balance_wallet', label: 'Metode Pembayaran', roles: ['super_admin', 'admin'] },
   { to: '/promotions', icon: 'local_offer', label: 'Promosi', roles: ['super_admin', 'admin'] },
   { to: '/receivables', icon: 'account_balance', label: 'Piutang', roles: ['super_admin', 'admin'] },
-  { to: '/reports', icon: 'analytics', label: 'Reports', roles: ['super_admin', 'admin'] },
-  { to: '/settings', icon: 'settings', label: 'Settings', roles: ['super_admin', 'admin'] },
-  { to: '/user-management', icon: 'admin_panel_settings', label: 'User Management', roles: ['super_admin'] },
+  { to: '/reports', icon: 'analytics', label: 'Laporan', roles: ['super_admin', 'admin'] },
+  { to: '/settings', icon: 'settings', label: 'Pengaturan', roles: ['super_admin', 'admin'] },
+  { to: '/user-management', icon: 'admin_panel_settings', label: 'Manajemen Pengguna', roles: ['super_admin'] },
 ];
 
 interface SideNavBarProps {
@@ -58,7 +58,7 @@ export function SideNavBar({ isOpen = false, onClose }: SideNavBarProps) {
         <div className="px-6 mb-8 flex justify-between items-center">
           <div className="flex flex-col gap-1">
             <h1 className="text-headline-md font-headline-md text-primary tracking-tight">Laundry</h1>
-            <p className="text-label-md font-label-md text-on-surface-variant">Manage Facility</p>
+            <p className="text-label-md font-label-md text-on-surface-variant">Kelola Laundry</p>
           </div>
           {onClose && (
             <Button

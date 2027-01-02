@@ -44,10 +44,10 @@ export class ErrorBoundary extends Component<Props, State> {
             </span>
           </div>
           <h2 className="text-headline-md font-headline-md text-on-background mb-2">
-            Oops, terjadi kesalahan
+            Ups, terjadi kesalahan
           </h2>
           <p className="text-body-md font-body-md text-on-surface-variant max-w-md mb-1">
-            Aplikasi mengalami error yang tidak terduga. Silakan coba muat ulang
+            Aplikasi mengalami kesalahan tak terduga. Silakan coba muat ulang
             halaman.
           </p>
           <p className="text-body-sm font-body-sm text-on-surface-variant/60 max-w-md mb-6 font-mono">

@@ -163,7 +163,7 @@ export function Invoice() {
         ]);
 
         if (!invoiceRes.ok) {
-          throw new Error(invoiceRes.status === 404 ? 'Invoice tidak ditemukan' : 'Gagal memuat invoice');
+          throw new Error(invoiceRes.status === 404 ? 'Nota tidak ditemukan' : 'Gagal memuat nota');
         }
         
         const invoiceJson: InvoiceData = await invoiceRes.json();
@@ -224,7 +224,7 @@ export function Invoice() {
       <div className="min-h-[100dvh] w-full bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex flex-col items-center justify-center px-4">
         <div className="flex flex-col items-center gap-4">
           <div className="w-10 h-10 border-4 border-blue-200 border-t-blue-500 rounded-full animate-spin" />
-          <p className="text-gray-500 text-sm font-medium">Memuat invoice...</p>
+          <p className="text-gray-500 text-sm font-medium">Memuat nota...</p>
         </div>
       </div>
     );
@@ -240,8 +240,8 @@ export function Invoice() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z" />
             </svg>
           </div>
-          <h2 className="text-lg font-bold text-gray-900 mb-2">Invoice Tidak Ditemukan</h2>
-          <p className="text-sm text-gray-500">{error || 'Data invoice tidak tersedia.'}</p>
+          <h2 className="text-lg font-bold text-gray-900 mb-2">Nota Tidak Ditemukan</h2>
+          <p className="text-sm text-gray-500">{error || 'Data nota tidak tersedia.'}</p>
         </div>
       </div>
     );
@@ -281,7 +281,7 @@ export function Invoice() {
           {/* Customer & Order Details */}
           <div className="space-y-3 text-sm mb-8">
             <div className="flex justify-between">
-              <span className="text-gray-400">No Invoice</span>
+              <span className="text-gray-400">No. Nota</span>
               <span className="font-medium text-gray-700 text-right">{data.invoiceNumber}</span>
             </div>
             <div className="flex justify-between">
@@ -366,7 +366,7 @@ export function Invoice() {
               <span className="font-medium text-gray-800">-</span>
             </div>
             <div className="flex gap-2">
-              <span className="text-gray-400 w-24 flex-shrink-0">Notes:</span>
+              <span className="text-gray-400 w-24 flex-shrink-0">Catatan:</span>
               <span className="font-medium text-gray-800 whitespace-pre-line">
                 {data.notes || '-'}
               </span>
@@ -442,7 +442,7 @@ export function Invoice() {
 
         {/* Footer */}
         <footer className="text-center pb-8">
-          <p className="text-xs text-gray-400">Copyright © {new Date().getFullYear()} {settings?.store_name || 'Laundromat'} - All rights reserved</p>
+          <p className="text-xs text-gray-400">Hak Cipta © {new Date().getFullYear()} {settings?.store_name || 'Laundromat'} - Seluruh hak dilindungi</p>
         </footer>
       </main>
     </div>

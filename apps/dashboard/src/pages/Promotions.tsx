@@ -218,7 +218,7 @@ export function Promotions() {
 
       <div className="bg-surface-container-lowest rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-outline-variant/20 overflow-hidden flex flex-col p-6">
         <Table
-          aria-label="Promotions Table"
+          aria-label="Tabel Promo"
           removeWrapper
           shadow="none"
           className="min-w-max w-full"
@@ -228,7 +228,7 @@ export function Promotions() {
             <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">KODE PROMO</TableColumn>
             <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">JENIS DISKON</TableColumn>
             <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">NILAI DISKON</TableColumn>
-            <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">MIN. ORDER</TableColumn>
+            <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">MIN. PESANAN</TableColumn>
             <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">STATUS</TableColumn>
             <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider text-right">AKSI</TableColumn>
           </TableHeader>
@@ -263,7 +263,9 @@ export function Promotions() {
                         : "secondary"
                     }
                   >
-                    {promo.discountType}
+                    {promo.discountType === "PERCENTAGE"
+                      ? "Persentase"
+                      : "Nominal Tetap"}
                   </Chip>
                 </TableCell>
                 <TableCell>
@@ -283,7 +285,7 @@ export function Promotions() {
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex items-center justify-end gap-2">
-                    <Tooltip content="Edit">
+                    <Tooltip content="Ubah">
                       <Button
                         isIconOnly
                         size="sm"
@@ -319,7 +321,7 @@ export function Promotions() {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={isEditMode ? "Edit Promo" : "Buat Promo Baru"}
+        title={isEditMode ? "Ubah Promo" : "Buat Promo Baru"}
         onSubmit={handleSubmit}
         isSubmitDisabled={
           !formData.code ||
@@ -418,7 +420,7 @@ export function Promotions() {
             />
           )}
           <MoneyInput
-            label="Minimal Order (Rp)"
+            label="Minimal Pesanan (Rp)"
             placeholder="0"
             value={formData.minOrderValue}
             onValueChange={(formatted) =>

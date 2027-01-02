@@ -89,7 +89,7 @@ export function WorkerDashboard() {
               {order.invoiceNumber}
             </p>
             <p className="text-body-md font-medium text-on-surface">
-              {order.customer?.name || "Unknown"}
+              {order.customer?.name || "Tidak diketahui"}
             </p>
             <p className="text-label-sm text-on-surface-variant mt-1">
               {order.items?.map(i => i.category?.name).join(", ") || "Laundry"}
@@ -140,7 +140,7 @@ export function WorkerDashboard() {
       </div>
 
       <Tabs
-        aria-label="Order Tabs"
+        aria-label="Tab Pesanan"
         fullWidth
         size="lg"
         selectedKey={selectedTab}

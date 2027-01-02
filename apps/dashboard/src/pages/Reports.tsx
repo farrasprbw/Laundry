@@ -133,7 +133,7 @@ export function Reports() {
     try {
       if (!startDate || !endDate) {
         setAlertState({
-          message: "Pilih Start Date dan End Date untuk export.",
+          message: "Pilih Tanggal Mulai dan Tanggal Akhir untuk ekspor.",
           color: "warning",
         });
         setTimeout(() => setAlertState(null), 3000);
@@ -181,10 +181,10 @@ export function Reports() {
       <header className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h2 className="text-headline-lg-mobile md:text-display-lg font-display-lg text-on-surface">
-            Financial Reports
+            Laporan Keuangan
           </h2>
           <p className="text-body-md font-body-md text-on-surface-variant mt-2">
-            Overview of revenue, expenses, and profitability.
+            Ringkasan pendapatan, pengeluaran, dan profitabilitas.
           </p>
         </div>
       </header>
@@ -205,7 +205,7 @@ export function Reports() {
               </span>
             </div>
             <h3 className="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">
-              Total Revenue
+              Total Pendapatan
             </h3>
           </div>
           <div className="text-display-lg font-display-lg text-on-surface mb-2">
@@ -236,7 +236,7 @@ export function Reports() {
               </span>
             </div>
             <h3 className="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">
-              Total Expenses
+              Total Pengeluaran
             </h3>
           </div>
           <div className="text-display-lg font-display-lg text-on-surface mb-2">
@@ -263,7 +263,7 @@ export function Reports() {
               </span>
             </div>
             <h3 className="text-label-md font-label-md text-primary-fixed-dim uppercase tracking-wider">
-              Net Profit
+              Laba Bersih
             </h3>
           </div>
           <div className="text-display-lg font-display-lg text-white mb-2">
@@ -287,17 +287,17 @@ export function Reports() {
               <span className="material-symbols-outlined text-primary">
                 download
               </span>
-              Export Report
+              Ekspor Laporan
             </h3>
             <p className="text-body-md font-body-md text-on-surface-variant mt-1">
-              Generate detailed spreadsheets for accounting.
+              Buat spreadsheet terperinci untuk pembukuan.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-4 items-end">
             <div className="w-full sm:w-auto flex gap-2">
               <Input
                 type="date"
-                label="Start Date"
+                label="Tanggal Mulai"
                 value={startDate}
                 max={endDate || undefined}
                 onChange={(e) => {
@@ -311,7 +311,7 @@ export function Reports() {
               />
               <Input
                 type="date"
-                label="End Date"
+                label="Tanggal Akhir"
                 value={endDate}
                 min={startDate || undefined}
                 onChange={(e) => {
@@ -334,7 +334,7 @@ export function Reports() {
               }
               className="w-full sm:w-auto font-semibold px-6 py-6 shadow-sm text-label-md text-white"
             >
-              Export Excel
+              Ekspor Excel
             </Button>
           </div>
         </div>
@@ -345,7 +345,7 @@ export function Reports() {
         {/* Category Breakdown */}
         <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
           <h3 className="text-headline-md font-headline-md text-on-background mb-6">
-            Pendapatan per Kategori Layanan
+            Pendapatan per Layanan
           </h3>
           <div className="h-[300px] w-full min-w-0">
             {loadingCategory ? (
@@ -380,7 +380,7 @@ export function Reports() {
                     tick={{ fontSize: 11, fill: "#6b7280" }}
                   />
                   <Tooltip formatter={(value: any) => formatRupiah(Number(value))} />
-                  <Bar dataKey="totalRevenue" radius={[0, 4, 4, 0]}>
+                  <Bar dataKey="totalRevenue" name="Pendapatan" radius={[0, 4, 4, 0]}>
                     {(categoryData || []).map((entry: any, index: number) => (
                       <Cell
                         key={`cell-${index}`}
@@ -439,7 +439,7 @@ export function Reports() {
       {/* Monthly Comparison */}
       <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)] mb-10">
         <h3 className="text-headline-md font-headline-md text-on-background mb-6">
-          Perbandingan Bulanan (Income vs Expense)
+          Perbandingan Bulanan (Pemasukan vs Pengeluaran)
         </h3>
         <div className="h-[350px] w-full min-w-0">
           {loadingMonthly ? (
@@ -472,13 +472,13 @@ export function Reports() {
                 <Legend />
                 <Bar
                   dataKey="income"
-                  name="Income"
+                  name="Pemasukan"
                   fill="#0058be"
                   radius={[4, 4, 0, 0]}
                 />
                 <Bar
                   dataKey="expenses"
-                  name="Expenses"
+                  name="Pengeluaran"
                   fill="#ba1a1a"
                   radius={[4, 4, 0, 0]}
                 />
@@ -495,10 +495,10 @@ export function Reports() {
             <span className="material-symbols-outlined text-[32px] text-primary">
               receipt_long
             </span>
-            Recent Transactions
+            Transaksi Terakhir
           </h2>
           <p className="text-body-md font-body-md text-on-surface-variant mt-1">
-            Preview of the latest transactions.
+            Pratinjau transaksi terbaru.
           </p>
         </div>
       </div>
@@ -506,7 +506,7 @@ export function Reports() {
       <div className="bg-surface-container-lowest rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-outline-variant/20 overflow-hidden flex flex-col p-6">
         <div className="overflow-x-auto w-full">
           <Table
-            aria-label="Transactions Table"
+            aria-label="Tabel Transaksi"
             removeWrapper
             shadow="none"
             className="min-w-max w-full"
@@ -517,19 +517,19 @@ export function Reports() {
                 ID
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
-                Customer
+                Pelanggan
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
-                Category
+                Layanan
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
                 Total
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
-                Date
+                Tanggal
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
-                Payment
+                Pembayaran
               </TableColumn>
             </TableHeader>
             <TableBody
@@ -553,7 +553,7 @@ export function Reports() {
                         {trx.customer ? getInitials(trx.customer.name) : "NN"}
                       </div>
                       <span className="text-body-md font-body-md text-on-surface">
-                        {trx.customer?.name || "Unknown"}
+                        {trx.customer?.name || "Tidak diketahui"}
                       </span>
                     </div>
                   </TableCell>
@@ -577,7 +577,7 @@ export function Reports() {
                       <span
                         className={`text-[10px] font-bold ${trx.paymentStatus === "PAID" ? "text-secondary" : "text-error"}`}
                       >
-                        {trx.paymentStatus}
+                        {trx.paymentStatus === "PAID" ? "Lunas" : "Belum Lunas"}
                       </span>
                     </div>
                   </TableCell>
@@ -588,8 +588,8 @@ export function Reports() {
         </div>
         <div className="bg-surface-container-low/30 border-t border-outline-variant/20 px-6 py-4 flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant mt-4">
           <div>
-            Showing {Math.min(transactions.length, 10)} of {transactions.length}{" "}
-            transactions
+            Menampilkan {Math.min(transactions.length, 10)} dari {transactions.length}{" "}
+            transaksi
           </div>
         </div>
       </div>

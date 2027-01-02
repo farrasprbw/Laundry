@@ -110,7 +110,7 @@ async function resolveStoredPaymentMethodId(
   if (paymentStatus === "UNPAID") return null;
 
   if (!paymentMethodId) {
-    throw new Error("Metode pembayaran wajib dipilih untuk order lunas");
+    throw new Error("Metode pembayaran wajib dipilih untuk pesanan yang sudah lunas");
   }
 
   const [method] = await db
@@ -298,7 +298,7 @@ export const orderService = {
     for (const item of input.items) {
       const category = await categoryService.getById(item.categoryId);
       if (!category) {
-        throw new Error(`Category ${item.categoryId} not found`);
+        throw new Error(`Kategori ${item.categoryId} tidak ditemukan`);
       }
       validateItemQuantity(category, item.quantity);
       const subtotal = Math.round(item.quantity * category.pricePerUnit);
@@ -404,7 +404,7 @@ export const orderService = {
         )
         .limit(1);
       if (!scopedOrder) {
-        throw new Error("Order not found");
+        throw new Error("Pesanan tidak ditemukan");
       }
 
       const updateData: Record<string, unknown> = { updatedAt: new Date() };
@@ -423,7 +423,7 @@ export const orderService = {
 
         for (const item of input.items) {
           const category = await categoryService.getById(item.categoryId);
-          if (!category) throw new Error(`Category ${item.categoryId} not found`);
+          if (!category) throw new Error(`Kategori ${item.categoryId} tidak ditemukan`);
           validateItemQuantity(category, item.quantity);
           const subtotal = Math.round(item.quantity * category.pricePerUnit);
           totalSubtotal += subtotal;
@@ -480,7 +480,7 @@ export const orderService = {
 
     if (validTransitions[existing.status] !== newStatus) {
       throw new Error(
-        `Invalid status transition: ${existing.status} -> ${newStatus}`
+        `Perubahan status tidak valid: ${existing.status} -> ${newStatus}`
       );
     }
 
@@ -665,7 +665,7 @@ ${disclaimers}`;
     const paymentStatusLabel =
       order.paymentStatus === "PAID" ? "LUNAS ✅" : "BELUM BAYAR ❌";
     const pmName = order.paymentMethod?.name ?? "-";
-    const parfumeLabel = order.parfume ?? "Standard";
+    const parfumeLabel = order.parfume ?? "Standar";
 
     // Estimated completion time based on max duration
     const maxDays = Math.max(...order.items.map((i: any) => i.category?.estimatedDurationDays ?? 1));
@@ -709,8 +709,8 @@ HP : ${settings.store_phone}
 
 ━━━━━━━━━━━━━━━━━━━━
 
-📋 *DETAIL ORDER*
-No Invoice  : ${order.invoiceNumber}
+📋 *DETAIL PESANAN*
+No. Invoice : ${order.invoiceNumber}
 Pelanggan   : *${order.customer.name}*
 Tgl Masuk   : ${formattedDate}
 Est Selesai : ${estSelesai}
@@ -727,7 +727,7 @@ ${itemsStr}
 💰 Pembayaran : ${pmName}
 📌 Status     : SEDANG DIPROSES
 🌸 Parfum     : ${parfumeLabel}
-📝 Notes      : ${order.notes || "-"}
+📝 Catatan    : ${order.notes || "-"}
    ${settings.bank_account.replace(/\n/g, "\n   ")}
 
 ━━━━━━━━━━━━━━━━━━━━

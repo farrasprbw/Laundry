@@ -296,7 +296,7 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
         (c) => c.id === belowMinimumItem.categoryId,
       );
       showAlert(
-        `${category?.name ?? "Layanan"} minimum ${formatQuantity(minQuantityOf(belowMinimumItem.categoryId))} ${normalizeUnitDisplay(category?.unit ?? "")}.`,
+        `${category?.name ?? "Layanan"} minimal ${formatQuantity(minQuantityOf(belowMinimumItem.categoryId))} ${normalizeUnitDisplay(category?.unit ?? "")}.`,
         "warning",
       );
       return;
@@ -327,7 +327,7 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
       },
       {
         onSuccess: () => {
-          showAlert("Order berhasil dibuat!", "success");
+          showAlert("Pesanan berhasil dibuat!", "success");
           setCustomerId("");
           setItems([{ categoryId: "", quantity: "" }]);
           setNotes("");
@@ -340,7 +340,7 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
         },
         onError: (error: unknown) => {
           const err = error as { message?: string };
-          showAlert(err?.message || "Gagal membuat order", "danger");
+          showAlert(err?.message || "Gagal membuat pesanan", "danger");
         },
       },
     );
@@ -378,9 +378,9 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
       <Modal
         isOpen={isOpen}
         onClose={onClose}
-        title="Buat Order Baru"
+        title="Buat Pesanan Baru"
         onSubmit={handleSubmit}
-        submitText="Buat Order"
+        submitText="Buat Pesanan"
         isSubmitDisabled={isFormIncomplete || createOrder.isPending}
         isLoading={createOrder.isPending}
         size="2xl"
@@ -509,12 +509,12 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
                     isInvalid={belowMinimum}
                     errorMessage={
                       belowMinimum
-                        ? `Minimum ${formatQuantity(minQuantity)} ${normalizeUnitDisplay(selectedCategory?.unit ?? "")}`
+                        ? `Minimal ${formatQuantity(minQuantity)} ${normalizeUnitDisplay(selectedCategory?.unit ?? "")}`
                         : undefined
                     }
                     description={
                       !belowMinimum && minQuantity > 0
-                        ? `Minimum ${formatQuantity(minQuantity)} ${normalizeUnitDisplay(selectedCategory?.unit ?? "")}`
+                        ? `Minimal ${formatQuantity(minQuantity)} ${normalizeUnitDisplay(selectedCategory?.unit ?? "")}`
                         : undefined
                     }
                     className="min-w-0 flex-1 sm:w-32 sm:flex-none"
@@ -585,7 +585,7 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
                   <div className="flex flex-col">
                     <span className="font-bold">{p.code}</span>
                     <span className="text-xs text-default-400">
-                      Min. Order: {formatRupiah(p.minOrderValue)} {isDisabled && "(Subtotal kurang)"}
+                      Min. Pesanan: {formatRupiah(p.minOrderValue)} {isDisabled && "(Subtotal kurang)"}
                     </span>
                   </div>
                 </SelectItem>
@@ -597,7 +597,7 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
             <div className="flex items-center gap-2 p-3 border border-default-200 rounded-xl bg-default-50">
               <Checkbox isSelected={usePoints} onValueChange={setUsePoints} color="primary" />
               <div className="flex flex-col">
-                <span className="text-sm font-semibold">Gunakan Poin ({selectedCustomer.points} pts)</span>
+                <span className="text-sm font-semibold">Gunakan Poin ({selectedCustomer.points} poin)</span>
                 <span className="text-xs text-default-500">
                   Akan memotong {formatRupiah(selectedCustomer.points * 1000)}
                 </span>
@@ -642,7 +642,7 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
             }
             description={
               paymentStatus === "PAID"
-                ? "Wajib dipilih karena order lunas"
+                ? "Wajib dipilih karena pesanan lunas"
                 : "Pilih Lunas dulu jika sudah dibayar"
             }
             selectedKeys={
@@ -675,7 +675,7 @@ export function AddOrderModal({ isOpen, onClose }: AddOrderModalProps) {
 
         <Textarea
           label="Catatan (Opsional)"
-          placeholder="Tambahkan catatan khusus untuk order ini..."
+          placeholder="Tambahkan catatan khusus untuk pesanan ini..."
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           variant="bordered"

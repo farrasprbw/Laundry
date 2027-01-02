@@ -14,7 +14,7 @@ export function useLogin() {
   const login = async (username: string, password: string) => {
     const { data, error } = await signIn.username({ username, password });
     if (error) {
-      throw new Error(error.message ?? "Login failed");
+      throw new Error(error.message ?? "Gagal masuk");
     }
     if ((data?.user as { role?: UserRole })?.role === "worker") {
       navigate("/orders");
@@ -44,7 +44,7 @@ export function useSignUp() {
       name,
     });
     if (error) {
-      throw new Error(error.message ?? "Sign up failed");
+      throw new Error(error.message ?? "Gagal mendaftar");
     }
     if ((data?.user as { role?: UserRole })?.role === "worker") {
       navigate("/orders");

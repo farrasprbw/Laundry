@@ -93,18 +93,18 @@ export function Categories() {
     if (editingCategory) {
       updateCategory.mutate({ id: editingCategory.id, ...payload }, {
         onSuccess: () => {
-          showAlert("Kategori berhasil diperbarui", "success");
+          showAlert("Layanan berhasil diperbarui", "success");
           setIsModalOpen(false);
         },
-        onError: () => showAlert("Gagal memperbarui kategori", "danger")
+        onError: () => showAlert("Gagal memperbarui layanan", "danger")
       });
     } else {
       createCategory.mutate(payload, {
         onSuccess: () => {
-          showAlert("Kategori berhasil ditambahkan", "success");
+          showAlert("Layanan berhasil ditambahkan", "success");
           setIsModalOpen(false);
         },
-        onError: () => showAlert("Gagal menambahkan kategori", "danger")
+        onError: () => showAlert("Gagal menambahkan layanan", "danger")
       });
     }
   };
@@ -113,11 +113,11 @@ export function Categories() {
     if (!deletingCategory) return;
     deleteCategory.mutate(deletingCategory.id, {
       onSuccess: () => {
-        showAlert("Kategori berhasil dihapus", "success");
+        showAlert("Layanan berhasil dihapus", "success");
         setIsDeleteModalOpen(false);
         setDeletingCategory(null);
       },
-      onError: () => showAlert("Gagal menghapus kategori", "danger")
+      onError: () => showAlert("Gagal menghapus layanan", "danger")
     });
   };
 
@@ -128,7 +128,7 @@ export function Categories() {
         <div>
           <h2 className="text-headline-lg font-headline-lg text-on-background flex items-center gap-2">
             <span className="material-symbols-outlined text-primary text-3xl fill-icon">sell</span>
-            Kategori Laundry
+            Layanan Laundry
           </h2>
           <p className="text-body-md font-body-md text-on-surface-variant mt-1">Kelola jenis layanan dan harga dasar per kilogram.</p>
         </div>
@@ -138,7 +138,7 @@ export function Categories() {
           startContent={<span className="material-symbols-outlined">add</span>}
           className="rounded-xl py-6 px-5 shadow-md text-label-md font-label-md text-white"
         >
-          Tambah Kategori
+          Tambah Layanan
         </Button>
       </div>
 
@@ -148,9 +148,9 @@ export function Categories() {
       ) : categories.length === 0 ? (
         <EmptyState
           icon="sell"
-          title="Belum ada kategori"
-          description="Silakan tambah kategori layanan baru."
-          actionLabel="Tambah Kategori"
+          title="Belum ada layanan"
+          description="Silakan tambah layanan baru."
+          actionLabel="Tambah Layanan"
           onAction={() => { setEditingCategory(null); setIsModalOpen(true); }}
         />
       ) : (
@@ -165,7 +165,7 @@ export function Categories() {
                     <span className="material-symbols-outlined text-2xl">{category.icon || getCategoryIcon(category.name)}</span>
                   </div>
                   <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Tooltip content="Edit">
+                    <Tooltip content="Ubah">
                       <Button
                         isIconOnly
                         size="sm"
@@ -210,7 +210,7 @@ export function Categories() {
                       <div className="flex items-center gap-2 text-on-surface-variant">
                         <span className="material-symbols-outlined text-[18px]">scale</span>
                         <span className="text-label-md font-label-md">
-                          Minimum {formatQuantity(category.minQuantity)} {normalizeUnitDisplay(category.unit)}
+                          Minimal {formatQuantity(category.minQuantity)} {normalizeUnitDisplay(category.unit)}
                         </span>
                       </div>
                     )}
@@ -226,7 +226,7 @@ export function Categories() {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingCategory ? "Edit Kategori" : "Tambah Kategori Baru"}
+        title={editingCategory ? "Ubah Layanan" : "Tambah Layanan Baru"}
         onSubmit={handleSubmit}
         isSubmitDisabled={!name || parseMoneyInput(price) <= 0 || !isMinQuantityValid || createCategory.isPending || updateCategory.isPending}
         isLoading={createCategory.isPending || updateCategory.isPending}
@@ -234,7 +234,7 @@ export function Categories() {
         <div className="flex flex-col gap-4">
           <Input
             type="text"
-            label="Nama Kategori"
+            label="Nama Layanan"
             placeholder="Contoh: Cuci Kilat"
             isRequired
             value={name}
@@ -279,9 +279,9 @@ export function Categories() {
           <Input
             type="text"
             inputMode="decimal"
-            label="Minimum Jumlah"
+            label="Minimal Jumlah"
             placeholder="0"
-            description="0 = tanpa minimum. Contoh: 2,5"
+            description="0 = tanpa minimal. Contoh: 2,5"
             value={minQuantity}
             onChange={(e) => setMinQuantity(sanitizeQuantityInput(e.target.value))}
             isInvalid={!isMinQuantityValid}
@@ -308,11 +308,11 @@ export function Categories() {
       <ConfirmModal
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
-        title="Hapus Kategori"
-        message={`Apakah Anda yakin ingin menghapus kategori "${deletingCategory?.name}"? Tindakan ini tidak dapat dibatalkan.`}
+        title="Hapus Layanan"
+        message={`Apakah Anda yakin ingin menghapus layanan "${deletingCategory?.name}"? Tindakan ini tidak dapat dibatalkan.`}
         onConfirm={handleDelete}
         isLoading={deleteCategory.isPending}
-        confirmText="Hapus Kategori"
+        confirmText="Hapus Layanan"
       />
     </div>
   );

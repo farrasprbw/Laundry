@@ -11,7 +11,7 @@ router.get("/", requireAuth, async (_req: AuthRequest, res: Response) => {
     const data = await branchService.listBranches();
     res.json(data);
   } catch (err) {
-    res.status(500).json({ error: "Failed to list branches" });
+    res.status(500).json({ error: "Gagal memuat daftar cabang" });
   }
 });
 

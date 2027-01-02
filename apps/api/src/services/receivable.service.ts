@@ -142,13 +142,13 @@ export const receivableService = {
       .limit(1);
 
     if (!customer || !customer.phone) {
-      throw new Error("Customer not found or has no phone number");
+      throw new Error("Pelanggan tidak ditemukan atau tidak memiliki nomor telepon");
     }
 
     const unpaidOrders = await this.getOrdersByCustomer(customerId);
     
     if (unpaidOrders.length === 0) {
-      throw new Error("No unpaid orders found for this customer");
+      throw new Error("Tidak ada pesanan belum lunas untuk pelanggan ini");
     }
 
     const totalAmount = unpaidOrders.reduce((sum, order) => sum + Number(order.totalPrice), 0);
@@ -172,7 +172,7 @@ export const receivableService = {
     
     return {
       success,
-      message: success ? "Reminder sent successfully" : "Failed to send reminder"
+      message: success ? "Pengingat berhasil dikirim" : "Gagal mengirim pengingat"
     };
   }
 };

@@ -56,7 +56,7 @@ router.get("/", async (req: AuthRequest, res: Response) => {
       return res.status(err.statusCode).json({ error: err.message });
     }
     console.error("[Order List Error]", { userId: req.user?.id, error: err });
-    res.status(500).json({ error: "Failed to list orders" });
+    res.status(500).json({ error: "Gagal memuat daftar pesanan" });
   }
 });
 
@@ -66,7 +66,7 @@ router.get("/:id", async (req: AuthRequest, res: Response) => {
     const scope = await resolveScope(req);
     const order = await orderService.getById(req.params.id as string, scope);
     if (!order) {
-      return res.status(404).json({ error: "Order not found" });
+      return res.status(404).json({ error: "Pesanan tidak ditemukan" });
     }
     res.json(order);
   } catch (err) {
@@ -74,7 +74,7 @@ router.get("/:id", async (req: AuthRequest, res: Response) => {
       return res.status(err.statusCode).json({ error: err.message });
     }
     console.error("[Order Detail Error]", { orderId: req.params.id, userId: req.user?.id, error: err });
-    res.status(500).json({ error: "Failed to get order" });
+    res.status(500).json({ error: "Gagal memuat pesanan" });
   }
 });
 
@@ -83,14 +83,14 @@ router.post("/", async (req: AuthRequest, res: Response) => {
   try {
     const { customerId, items, notes, paymentMethodId, paymentStatus, discount, promotionId, pointsUsed, parfume, branchId } = req.body;
     if (!customerId || !items || !items.length) {
-      return res.status(400).json({ error: "customerId and items are required" });
+      return res.status(400).json({ error: "customerId dan items wajib diisi" });
     }
     if (
       paymentMethodId !== undefined &&
       paymentMethodId !== null &&
       typeof paymentMethodId !== "string"
     ) {
-      return res.status(400).json({ error: "paymentMethodId tidak valid" });
+      return res.status(400).json({ error: "Metode pembayaran tidak valid" });
     }
     const orderBranchId = await branchService.resolveOrderCreationBranchId(
       { role: req.user!.role, branchId: req.user!.branchId },
@@ -105,7 +105,7 @@ router.post("/", async (req: AuthRequest, res: Response) => {
     }, req.user!.id, orderBranchId);
     res.status(201).json(order);
   } catch (error: unknown) {
-    sendError(res, error, "Failed to create order");
+    sendError(res, error, "Gagal membuat pesanan");
   }
 });
 
@@ -118,7 +118,7 @@ router.put("/:id", requireRole("admin", "super_admin"), async (req: AuthRequest,
       paymentMethodId !== null &&
       typeof paymentMethodId !== "string"
     ) {
-      return res.status(400).json({ error: "paymentMethodId tidak valid" });
+      return res.status(400).json({ error: "Metode pembayaran tidak valid" });
     }
     const scope = await resolveScope(req);
     const order = await orderService.update(
@@ -127,11 +127,11 @@ router.put("/:id", requireRole("admin", "super_admin"), async (req: AuthRequest,
       scope
     );
     if (!order) {
-      return res.status(404).json({ error: "Order not found" });
+      return res.status(404).json({ error: "Pesanan tidak ditemukan" });
     }
     res.json(order);
   } catch (error: unknown) {
-    sendError(res, error, "Failed to update order");
+    sendError(res, error, "Gagal memperbarui pesanan");
   }
 });
 
@@ -139,15 +139,15 @@ router.put("/:id", requireRole("admin", "super_admin"), async (req: AuthRequest,
 router.patch("/:id/status", async (req: AuthRequest, res: Response) => {
   try {
     const { status } = req.body;
-    if (!status) return res.status(400).json({ error: "status is required" });
+    if (!status) return res.status(400).json({ error: "Status wajib diisi" });
 
     const scope = await resolveScope(req);
     const order = await orderService.updateStatus(req.params.id as string, status, scope);
-    if (!order) return res.status(404).json({ error: "Order not found" });
+    if (!order) return res.status(404).json({ error: "Pesanan tidak ditemukan" });
 
     res.json(order);
   } catch (error: unknown) {
-    sendError(res, error, "Failed to update order status");
+    sendError(res, error, "Gagal memperbarui status pesanan");
   }
 });
 
@@ -157,13 +157,13 @@ router.patch("/:id/status", async (req: AuthRequest, res: Response) => {
 router.patch("/:id/payment", async (req: AuthRequest, res: Response) => {
   try {
     const { paymentStatus, paymentMethodId } = req.body;
-    if (!paymentStatus) return res.status(400).json({ error: "paymentStatus is required" });
+    if (!paymentStatus) return res.status(400).json({ error: "Status pembayaran wajib diisi" });
     if (
       paymentMethodId !== undefined &&
       paymentMethodId !== null &&
       typeof paymentMethodId !== "string"
     ) {
-      return res.status(400).json({ error: "paymentMethodId tidak valid" });
+      return res.status(400).json({ error: "Metode pembayaran tidak valid" });
     }
 
     const scope = await resolveScope(req);
@@ -173,11 +173,11 @@ router.patch("/:id/payment", async (req: AuthRequest, res: Response) => {
       paymentMethodId,
       scope
     );
-    if (!order) return res.status(404).json({ error: "Order not found" });
+    if (!order) return res.status(404).json({ error: "Pesanan tidak ditemukan" });
 
     res.json(order);
   } catch (error: unknown) {
-    sendError(res, error, "Failed to update payment status");
+    sendError(res, error, "Gagal memperbarui status pembayaran");
   }
 });
 
@@ -186,14 +186,14 @@ router.delete("/:id", requireRole("admin", "super_admin"), async (req: AuthReque
   try {
     const scope = await resolveScope(req);
     const order = await orderService.delete(req.params.id as string, scope);
-    if (!order) return res.status(404).json({ error: "Order not found" });
-    res.json({ message: "Order deleted", order });
+    if (!order) return res.status(404).json({ error: "Pesanan tidak ditemukan" });
+    res.json({ message: "Pesanan berhasil dihapus", order });
   } catch (err) {
     if (err instanceof BranchScopeError) {
       return res.status(err.statusCode).json({ error: err.message });
     }
     console.error("[Order Delete Error]", { orderId: req.params.id, userId: req.user?.id, error: err });
-    res.status(500).json({ error: "Failed to delete order" });
+    res.status(500).json({ error: "Gagal menghapus pesanan" });
   }
 });
 

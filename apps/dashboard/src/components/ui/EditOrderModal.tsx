@@ -135,7 +135,7 @@ export function EditOrderModal({
         (c) => c.id === belowMinimumItem.categoryId,
       );
       showAlert(
-        `${category?.name ?? "Layanan"} minimum ${formatQuantity(minQuantityOf(belowMinimumItem.categoryId))} ${normalizeUnitDisplay(category?.unit ?? "")}.`,
+        `${category?.name ?? "Layanan"} minimal ${formatQuantity(minQuantityOf(belowMinimumItem.categoryId))} ${normalizeUnitDisplay(category?.unit ?? "")}.`,
         "warning",
       );
       return;
@@ -161,12 +161,12 @@ export function EditOrderModal({
       },
       {
         onSuccess: () => {
-          showAlert("Order berhasil diperbarui!", "success");
+          showAlert("Pesanan berhasil diperbarui!", "success");
           onClose();
         },
         onError: (error: unknown) => {
           const err = error as { message?: string };
-          showAlert(err?.message || "Gagal mengupdate order", "danger");
+          showAlert(err?.message || "Gagal memperbarui pesanan", "danger");
         },
       },
     );
@@ -201,7 +201,7 @@ export function EditOrderModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={`Edit Order ${order.invoiceNumber}`}
+      title={`Ubah Pesanan ${order.invoiceNumber}`}
       onSubmit={handleSubmit}
       submitText="Simpan Perubahan"
       isSubmitDisabled={isFormIncomplete || updateOrder.isPending}
@@ -264,12 +264,12 @@ export function EditOrderModal({
                   isInvalid={belowMinimum}
                   errorMessage={
                     belowMinimum
-                      ? `Minimum ${formatQuantity(minQuantity)} ${normalizeUnitDisplay(selectedCategory?.unit ?? "")}`
+                      ? `Minimal ${formatQuantity(minQuantity)} ${normalizeUnitDisplay(selectedCategory?.unit ?? "")}`
                       : undefined
                   }
                   description={
                     !belowMinimum && minQuantity > 0
-                      ? `Minimum ${formatQuantity(minQuantity)} ${normalizeUnitDisplay(selectedCategory?.unit ?? "")}`
+                      ? `Minimal ${formatQuantity(minQuantity)} ${normalizeUnitDisplay(selectedCategory?.unit ?? "")}`
                       : undefined
                   }
                   className="w-32"
@@ -357,7 +357,7 @@ export function EditOrderModal({
             }
             description={
               paymentStatus === "PAID"
-                ? "Wajib dipilih karena order lunas"
+                ? "Wajib dipilih karena pesanan lunas"
                 : "Pilih Lunas dulu jika sudah dibayar"
             }
             selectedKeys={
@@ -390,7 +390,7 @@ export function EditOrderModal({
 
         <Textarea
           label="Catatan (Opsional)"
-          placeholder="Tambahkan catatan khusus untuk order ini..."
+          placeholder="Tambahkan catatan khusus untuk pesanan ini..."
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           variant="bordered"

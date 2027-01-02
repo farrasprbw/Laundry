@@ -20,54 +20,54 @@ router.get("/", async (req: AuthRequest, res: Response) => {
     });
     res.json(result);
   } catch (err) {
-    res.status(500).json({ error: "Failed to list customers" });
+    res.status(500).json({ error: "Gagal memuat daftar pelanggan" });
   }
 });
 
 router.get("/:id", async (req: AuthRequest, res: Response) => {
   try {
     const customer = await customerService.getById(req.params.id as string);
-    if (!customer) { res.status(404).json({ error: "Customer not found" }); return; }
+    if (!customer) { res.status(404).json({ error: "Pelanggan tidak ditemukan" }); return; }
     res.json(customer);
   } catch (error: unknown) {
     const err = error as Error & { code?: string };
-    res.status(400).json({ error: err.message || "Failed to create customer" });
+    res.status(400).json({ error: err.message || "Gagal membuat pelanggan" });
   }
 });
 
 router.post("/", async (req: AuthRequest, res: Response) => {
   try {
     const { name, phone, address } = req.body;
-    if (!name || !phone) { res.status(400).json({ error: "Name and phone are required" }); return; }
+    if (!name || !phone) { res.status(400).json({ error: "Nama dan nomor telepon wajib diisi" }); return; }
     const customer = await customerService.create({ name, phone, address });
     res.status(201).json(customer);
   } catch (error: unknown) {
     const err = error as Error & { code?: string };
-    if (err?.code === "23505") { res.status(409).json({ error: "Phone number already exists" }); return; }
-    res.status(500).json({ error: "Failed to create customer" });
+    if (err?.code === "23505") { res.status(409).json({ error: "Nomor telepon sudah terdaftar" }); return; }
+    res.status(500).json({ error: "Gagal membuat pelanggan" });
   }
 });
 
 router.put("/:id", async (req: AuthRequest, res: Response) => {
   try {
     const customer = await customerService.update(req.params.id as string, req.body);
-    if (!customer) { res.status(404).json({ error: "Customer not found" }); return; }
+    if (!customer) { res.status(404).json({ error: "Pelanggan tidak ditemukan" }); return; }
     res.json(customer);
   } catch (error: unknown) {
     const err = error as Error & { code?: string };
-    if (err?.code === "23505") { res.status(409).json({ error: "Phone number already exists" }); return; }
-    res.status(500).json({ error: "Failed to update customer" });
+    if (err?.code === "23505") { res.status(409).json({ error: "Nomor telepon sudah terdaftar" }); return; }
+    res.status(500).json({ error: "Gagal memperbarui pelanggan" });
   }
 });
 
 router.delete("/:id", async (req: AuthRequest, res: Response) => {
   try {
     const customer = await customerService.delete(req.params.id as string);
-    if (!customer) { res.status(404).json({ error: "Customer not found" }); return; }
-    res.json({ message: "Customer deleted", customer });
+    if (!customer) { res.status(404).json({ error: "Pelanggan tidak ditemukan" }); return; }
+    res.json({ message: "Pelanggan berhasil dihapus", customer });
   } catch (error: unknown) {
     const err = error as Error;
-    res.status(400).json({ error: err.message || "Failed to update customer" });
+    res.status(400).json({ error: err.message || "Gagal memperbarui pelanggan" });
   }
 });
 

@@ -95,7 +95,7 @@ export function Scanner() {
       if (orders.length > 0 && orders[0].invoiceNumber === invoiceNumber) {
         setScannedOrder(orders[0]);
       } else {
-        setError(`Invoice ${invoiceNumber} tidak ditemukan.`);
+        setError(`Nota ${invoiceNumber} tidak ditemukan.`);
       }
     } catch (err: unknown) {
       setError("Gagal mengambil data pesanan.");
@@ -147,7 +147,7 @@ export function Scanner() {
 
       const receiptData: ReceiptData = {
         invoiceNumber: fullOrder.invoiceNumber,
-        customerName: fullOrder.customer?.name || "Unknown",
+        customerName: fullOrder.customer?.name || "Tidak diketahui",
         items:
           fullOrder.items?.map((item: any) => ({
             categoryName: item.category?.name || "Laundry",
@@ -174,7 +174,7 @@ export function Scanner() {
     } catch (error: unknown) {
       const err = error as { message?: string };
       showAlert(
-        "Gagal mencetak struk: " + (err.message || "Unknown error"),
+        "Gagal mencetak struk: " + (err.message || "Kesalahan tidak diketahui"),
         "danger",
       );
     }
@@ -193,7 +193,7 @@ export function Scanner() {
             </span>
           }
         >
-          Browser Tidak Support
+          Browser Tidak Didukung
         </Chip>
       );
     }
@@ -257,7 +257,7 @@ export function Scanner() {
     <div className="pt-20 pb-24 px-4 w-full flex-1 flex flex-col items-center">
       <div className="mb-6 w-full text-center flex flex-col items-center">
         <h2 className="text-headline-md font-headline-md text-on-surface mb-2">
-          Scanner QR
+          Pemindai QR
         </h2>
         <p className="text-body-md text-on-surface-variant mb-4">
           Arahkan kamera ke struk untuk memindai.
@@ -318,7 +318,7 @@ export function Scanner() {
               <span className="material-symbols-outlined">qr_code_scanner</span>
             }
           >
-            Mulai Scan
+            Mulai Pindai
           </Button>
 
           {error && (
@@ -380,7 +380,13 @@ export function Scanner() {
                             : "default"
                       }
                     >
-                      {scannedOrder.status}
+                      {scannedOrder.status === "PROCESS"
+                        ? "Sedang Diproses"
+                        : scannedOrder.status === "FINISHED"
+                          ? "Selesai"
+                          : scannedOrder.status === "TAKEN"
+                            ? "Sudah Diambil"
+                            : scannedOrder.status}
                     </Chip>
                   </div>
 
@@ -442,7 +448,7 @@ export function Scanner() {
                   startScanning();
                 }}
               >
-                Scan Ulang
+                Pindai Ulang
               </Button>
             </CardBody>
           </Card>

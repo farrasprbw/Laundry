@@ -14,7 +14,7 @@ router.get("/", async (_req: AuthRequest, res: Response) => {
     const users = await userService.listUsers();
     res.json(users);
   } catch (err) {
-    res.status(500).json({ error: "Failed to list users" });
+    res.status(500).json({ error: "Gagal memuat daftar pengguna" });
   }
 });
 
@@ -22,10 +22,10 @@ router.get("/", async (_req: AuthRequest, res: Response) => {
 router.get("/:id", async (req: AuthRequest, res: Response) => {
   try {
     const user = await userService.getUserById(req.params.id as string);
-    if (!user) { res.status(404).json({ error: "User not found" }); return; }
+    if (!user) { res.status(404).json({ error: "Pengguna tidak ditemukan" }); return; }
     res.json(user);
   } catch (err) {
-    res.status(500).json({ error: "Failed to get user" });
+    res.status(500).json({ error: "Gagal memuat pengguna" });
   }
 });
 
@@ -34,13 +34,13 @@ router.post("/", async (req: AuthRequest, res: Response) => {
   try {
     const { name, username, password, role, phone, branchId } = req.body;
     if (!name || !username || !password || !role) {
-      res.status(400).json({ error: "Missing required fields: name, username, password, role" }); return;
+      res.status(400).json({ error: "Data wajib belum lengkap: name, username, password, role" }); return;
     }
     const user = await userService.createUser({ name, username, password, role, phone, branchId });
     res.status(201).json(user);
   } catch (error: unknown) {
     const err = error as Error;
-    res.status(400).json({ error: err.message || "Failed to create user" });
+    res.status(400).json({ error: err.message || "Gagal membuat pengguna" });
   }
 });
 
@@ -48,19 +48,19 @@ router.post("/", async (req: AuthRequest, res: Response) => {
 router.patch("/:id/role", async (req: AuthRequest, res: Response) => {
   try {
     const { role } = req.body;
-    if (!role) { res.status(400).json({ error: "role is required" }); return; }
+    if (!role) { res.status(400).json({ error: "Peran wajib diisi" }); return; }
 
     // Prevent super_admin from changing their own role
     if (req.params.id === req.user?.id) {
-      res.status(400).json({ error: "Cannot change your own role" }); return;
+      res.status(400).json({ error: "Anda tidak dapat mengubah peran akun sendiri" }); return;
     }
 
     const user = await userService.updateUserRole(req.params.id as string, role);
-    if (!user) { res.status(404).json({ error: "User not found" }); return; }
+    if (!user) { res.status(404).json({ error: "Pengguna tidak ditemukan" }); return; }
     res.json(user);
   } catch (error: unknown) {
     const err = error as Error;
-    res.status(400).json({ error: err.message || "Failed to update user role" });
+    res.status(400).json({ error: err.message || "Gagal memperbarui peran pengguna" });
   }
 });
 
@@ -68,10 +68,10 @@ router.patch("/:id/role", async (req: AuthRequest, res: Response) => {
 router.put("/:id", async (req: AuthRequest, res: Response) => {
   try {
     const user = await userService.updateUser(req.params.id as string, req.body);
-    if (!user) { res.status(404).json({ error: "User not found" }); return; }
+    if (!user) { res.status(404).json({ error: "Pengguna tidak ditemukan" }); return; }
     res.json(user);
   } catch (err) {
-    res.status(500).json({ error: "Failed to update user" });
+    res.status(500).json({ error: "Gagal memperbarui pengguna" });
   }
 });
 
@@ -80,14 +80,14 @@ router.delete("/:id", async (req: AuthRequest, res: Response) => {
   try {
     // Prevent self-deletion
     if (req.params.id === req.user?.id) {
-      res.status(400).json({ error: "Cannot delete your own account" }); return;
+      res.status(400).json({ error: "Anda tidak dapat menghapus akun sendiri" }); return;
     }
 
     const user = await userService.deleteUser(req.params.id as string);
-    if (!user) { res.status(404).json({ error: "User not found" }); return; }
-    res.json({ message: "User deleted", user });
+    if (!user) { res.status(404).json({ error: "Pengguna tidak ditemukan" }); return; }
+    res.json({ message: "Pengguna berhasil dihapus", user });
   } catch (err) {
-    res.status(500).json({ error: "Failed to delete user" });
+    res.status(500).json({ error: "Gagal menghapus pengguna" });
   }
 });
 

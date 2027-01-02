@@ -113,7 +113,7 @@ export function Orders() {
   const handleUpdateStatus = async (id: string, newStatus: string) => {
     try {
       await updateStatus.mutateAsync({ id, status: newStatus });
-      showAlert("Status order berhasil diperbarui", "success");
+      showAlert("Status pesanan berhasil diperbarui", "success");
     } catch (error: unknown) {
       const err = error as { response?: { data?: { error?: string } } };
       showAlert(err.response?.data?.error || "Gagal mengubah status", "danger");
@@ -182,7 +182,7 @@ export function Orders() {
     if (canEdit) {
       items.push({
         key: "edit",
-        label: "Edit Order",
+        label: "Ubah Pesanan",
         icon: "edit",
         action: () => setEditOrder(order),
       });
@@ -224,7 +224,7 @@ export function Orders() {
       });
     items.push({
       key: "delete",
-      label: "Hapus Order",
+      label: "Hapus Pesanan",
       icon: "delete",
       action: () => handleDelete(order.id),
       isDanger: true,
@@ -240,11 +240,11 @@ export function Orders() {
     if (!confirmState.data) return;
     try {
       await deleteOrder.mutateAsync(confirmState.data);
-      showAlert("Order berhasil dihapus", "success");
+      showAlert("Pesanan berhasil dihapus", "success");
       setConfirmState({ open: false, data: null });
     } catch (error: unknown) {
       const err = error as { response?: { data?: { error?: string } } };
-      showAlert(err.response?.data?.error || "Gagal menghapus order", "danger");
+      showAlert(err.response?.data?.error || "Gagal menghapus pesanan", "danger");
     }
   };
 
@@ -278,7 +278,7 @@ export function Orders() {
 
       const receiptData: ReceiptData = {
         invoiceNumber: fullOrder.invoiceNumber,
-        customerName: fullOrder.customer?.name || "Unknown",
+        customerName: fullOrder.customer?.name || "Tidak diketahui",
         items:
           fullOrder.items?.map((item: any) => ({
             categoryName: item.category?.name || "Laundry",
@@ -310,7 +310,7 @@ export function Orders() {
     } catch (error: unknown) {
       const err = error as { message?: string };
       showAlert(
-        "Gagal mencetak struk: " + (err.message || "Unknown error"),
+        "Gagal mencetak struk: " + (err.message || "Kesalahan tidak diketahui"),
         "danger",
       );
     }
@@ -342,7 +342,7 @@ export function Orders() {
             </span>
           }
         >
-          Browser Tidak Support
+          Browser Tidak Didukung
         </Chip>
       );
     }
@@ -415,10 +415,10 @@ export function Orders() {
             <span className="material-symbols-outlined text-[32px] text-primary">
               receipt_long
             </span>
-            Orders
+            Pesanan
           </h2>
           <p className="text-body-md font-body-md text-on-surface-variant mt-2">
-            Manage and track all laundry processing phases.
+            Kelola dan pantau semua tahap pengerjaan laundry.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -470,7 +470,7 @@ export function Orders() {
           </label>
           <input
             type="text"
-            placeholder="Cari Invoice atau Pelanggan..."
+            placeholder="Cari No. Nota atau Pelanggan..."
             value={searchFilter}
             onChange={(e) => {
               setSearchFilter(e.target.value);
@@ -517,7 +517,7 @@ export function Orders() {
               Pembayaran
             </label>
             <Select
-              aria-label="Filter Payment Status"
+              aria-label="Filter Status Pembayaran"
               placeholder="Semua"
               selectedKeys={paymentStatusFilter ? [paymentStatusFilter] : []}
               onChange={(e) => {
@@ -542,7 +542,7 @@ export function Orders() {
 
           <div className="flex-1 min-w-[120px] w-full sm:w-32">
             <label className="text-xs text-on-surface-variant font-medium mb-1 block">
-              Status Order
+              Status Pesanan
             </label>
             <Select
               aria-label="Filter Status"
@@ -560,13 +560,13 @@ export function Orders() {
                 Semua
               </SelectItem>
               <SelectItem key="PROCESS" value="PROCESS">
-                Process
+                Sedang Diproses
               </SelectItem>
               <SelectItem key="FINISHED" value="FINISHED">
-                Finished
+                Selesai
               </SelectItem>
               <SelectItem key="TAKEN" value="TAKEN">
-                Taken
+                Sudah Diambil
               </SelectItem>
             </Select>
           </div>
@@ -604,7 +604,7 @@ export function Orders() {
               notifications_active
             </span>
             <span className="text-body-md font-body-md flex-1">
-              <strong>{unnotifiedOrders.length} order</strong> selesai dan belum
+              <strong>{unnotifiedOrders.length} pesanan</strong> selesai dan belum
               dikirim notifikasi WhatsApp.
             </span>
             <Button
@@ -646,7 +646,7 @@ export function Orders() {
       <div className="bg-surface-container-lowest rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-outline-variant/20 overflow-hidden flex flex-col p-6">
         <div className="overflow-x-auto w-full">
           <Table
-            aria-label="Orders Table"
+            aria-label="Tabel Pesanan"
             removeWrapper
             shadow="none"
             className="min-w-max w-full"
@@ -657,22 +657,22 @@ export function Orders() {
                 ID
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
-                Customer
+                Pelanggan
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
-                Category
+                Layanan
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
-                Qty
+                Jumlah
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
                 Total
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
-                Date
+                Tanggal
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
-                Payment
+                Pembayaran
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
                 Status
@@ -687,7 +687,7 @@ export function Orders() {
               emptyContent={
                 <EmptyState
                   icon="local_laundry_service"
-                  title="Tidak ada order"
+                  title="Tidak ada pesanan"
                   description="Belum ada pesanan yang sesuai dengan filter."
                 />
               }
@@ -710,7 +710,7 @@ export function Orders() {
                           : "NN"}
                       </div>
                       <span className="text-body-md font-body-md text-on-surface">
-                        {order.customer?.name || "Unknown"}
+                        {order.customer?.name || "Tidak diketahui"}
                       </span>
                     </div>
                   </TableCell>
@@ -799,7 +799,7 @@ export function Orders() {
                                     <span className="w-1.5 h-1.5 rounded-full bg-primary mr-1 animate-pulse"></span>
                                   }
                                 >
-                                  Process
+                                  Sedang Diproses
                                 </Chip>
                                 <span className="text-[10px] text-on-surface-variant font-mono whitespace-nowrap">
                                   ⏱ {timeStr}
@@ -819,7 +819,7 @@ export function Orders() {
                                     </span>
                                   }
                                 >
-                                  Auto-finish...
+                                  Menyelesaikan otomatis...
                                 </Chip>
                               </div>
                             );
@@ -834,7 +834,7 @@ export function Orders() {
                               <span className="w-1.5 h-1.5 rounded-full bg-primary mr-1 animate-pulse"></span>
                             }
                           >
-                            Process
+                            Sedang Diproses
                           </Chip>
                         );
                       })()}
@@ -849,7 +849,7 @@ export function Orders() {
                           </span>
                         }
                       >
-                        Finished
+                        Selesai
                       </Chip>
                     )}
                     {order.status === "TAKEN" && (
@@ -863,7 +863,7 @@ export function Orders() {
                           </span>
                         }
                       >
-                        Taken
+                        Sudah Diambil
                       </Chip>
                     )}
                   </TableCell>
@@ -882,7 +882,7 @@ export function Orders() {
                         </Button>
                       </DropdownTrigger>
                       <DropdownMenu
-                        aria-label="Order Actions"
+                        aria-label="Aksi Pesanan"
                         variant="flat"
                         items={getDropdownItems(order)}
                       >
@@ -919,7 +919,7 @@ export function Orders() {
         {/* Table Pagination Footer */}
         <div className="bg-surface-container-low/30 border-t border-outline-variant/20 px-6 py-4 flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant">
           <div>
-            Menampilkan {orders.length} dari {totalItems} order
+            Menampilkan {orders.length} dari {totalItems} pesanan
           </div>
           <Pagination
             total={totalPages}
@@ -935,11 +935,11 @@ export function Orders() {
       <ConfirmModal
         isOpen={confirmState.open}
         onClose={() => setConfirmState({ open: false, data: null })}
-        title="Hapus Order"
-        message="Apakah Anda yakin ingin menghapus order ini? Tindakan ini tidak dapat dibatalkan."
+        title="Hapus Pesanan"
+        message="Apakah Anda yakin ingin menghapus pesanan ini? Tindakan ini tidak dapat dibatalkan."
         onConfirm={onConfirmDelete}
         isLoading={deleteOrder.isPending}
-        confirmText="Hapus Order"
+        confirmText="Hapus Pesanan"
       />
       <Modal
         isOpen={!!payOrder}
@@ -972,7 +972,7 @@ export function Orders() {
           ) : paymentMethods.length === 0 ? (
             <p className="text-body-md text-error">
               Belum ada metode pembayaran aktif. Tambahkan Tunai, QRIS, atau
-              Transfer Bank dulu di menu Payment Methods.
+              Transfer Bank dulu di menu Metode Pembayaran.
             </p>
           ) : (
             <div className="flex flex-col gap-3">

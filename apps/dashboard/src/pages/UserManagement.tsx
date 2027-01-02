@@ -13,7 +13,7 @@ import { useAlert } from '../contexts/AlertContext';
 const ROLE_LABELS: Record<UserRole, string> = {
   super_admin: 'Super Admin',
   admin: 'Admin',
-  worker: 'Worker',
+  worker: 'Karyawan',
 };
 
 
@@ -68,11 +68,11 @@ export function UserManagement() {
       setFormPassword('');
       setFormRole('worker');
       setFormBranchId('');
-      showAlert('Berhasil membuat user baru', 'success');
+      showAlert('Pengguna baru berhasil dibuat', 'success');
       setIsCreateModalOpen(false);
     } catch (error: unknown) {
       const err = error as { response?: { data?: { error?: string } }; message?: string };
-      showAlert(err?.response?.data?.error || 'Gagal membuat user', "danger");
+      showAlert(err?.response?.data?.error || 'Gagal membuat pengguna', "danger");
     }
   };
 
@@ -107,12 +107,12 @@ export function UserManagement() {
         id: editUserId,
         input,
       });
-      showAlert('Berhasil memperbarui data user', 'success');
+      showAlert('Data pengguna berhasil diperbarui', 'success');
       setIsEditModalOpen(false);
       setEditUserId(null);
     } catch (error: unknown) {
       const err = error as { response?: { data?: { error?: string } }; message?: string };
-      showAlert(err?.response?.data?.error || 'Gagal memperbarui user', "danger");
+      showAlert(err?.response?.data?.error || 'Gagal memperbarui pengguna', "danger");
     }
   };
 
@@ -126,12 +126,12 @@ export function UserManagement() {
     if (!selectedUserId) return;
     try {
       await updateRoleMutation.mutateAsync({ id: selectedUserId, role: selectedRole });
-      showAlert('Berhasil mengubah role user', 'success');
+      showAlert('Peran pengguna berhasil diubah', 'success');
       setIsRoleModalOpen(false);
       setSelectedUserId(null);
     } catch (error: unknown) {
       const err = error as { response?: { data?: { error?: string } }; message?: string };
-      showAlert(err?.response?.data?.error || 'Gagal mengubah role', "danger");
+      showAlert(err?.response?.data?.error || 'Gagal mengubah peran', "danger");
     }
   };
 
@@ -143,11 +143,11 @@ export function UserManagement() {
     if (!confirmState.data) return;
     try {
       await deleteMutation.mutateAsync(confirmState.data.id);
-      showAlert('Berhasil menghapus user', 'success');
+      showAlert('Pengguna berhasil dihapus', 'success');
       setConfirmState({ open: false, data: null });
     } catch (error: unknown) {
       const err = error as { response?: { data?: { error?: string } }; message?: string };
-      showAlert(err?.response?.data?.error || 'Gagal menghapus user', "danger");
+      showAlert(err?.response?.data?.error || 'Gagal menghapus pengguna', "danger");
     }
   };
 
@@ -158,9 +158,9 @@ export function UserManagement() {
         <div>
           <h2 className="text-headline-lg font-headline-lg text-on-background flex items-center gap-2">
             <span className="material-symbols-outlined text-primary text-3xl">admin_panel_settings</span>
-            User Management
+            Manajemen Pengguna
           </h2>
-          <p className="text-body-md font-body-md text-on-surface-variant mt-1">Kelola user dan role matrix.</p>
+          <p className="text-body-md font-body-md text-on-surface-variant mt-1">Kelola pengguna dan peran.</p>
         </div>
         <Button
           color="primary"
@@ -168,33 +168,33 @@ export function UserManagement() {
           startContent={<span className="material-symbols-outlined">person_add</span>}
           className="rounded-xl py-6 px-5 shadow-md text-label-md font-label-md text-white"
         >
-          Tambah User
+          Tambah Pengguna
         </Button>
       </div>
 
       {/* Role Matrix Legend */}
       <div className="bg-surface-container-lowest rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-outline-variant/20 p-6 mb-6">
-        <h3 className="text-label-md font-label-md text-on-surface-variant mb-4 uppercase tracking-wider">Role Matrix</h3>
+        <h3 className="text-label-md font-label-md text-on-surface-variant mb-4 uppercase tracking-wider">Peran Pengguna</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="flex items-start gap-3 p-3 rounded-lg bg-primary/5 border border-primary/10">
             <span className="material-symbols-outlined text-primary text-[20px] mt-0.5">shield</span>
             <div>
               <p className="text-label-md font-label-md text-on-background font-bold">Super Admin</p>
-              <p className="text-body-sm text-on-surface-variant">Akses semua fitur termasuk User Management</p>
+              <p className="text-body-sm text-on-surface-variant">Akses semua fitur termasuk Manajemen Pengguna</p>
             </div>
           </div>
           <div className="flex items-start gap-3 p-3 rounded-lg bg-secondary/5 border border-secondary/10">
             <span className="material-symbols-outlined text-secondary text-[20px] mt-0.5">verified_user</span>
             <div>
               <p className="text-label-md font-label-md text-on-background font-bold">Admin</p>
-              <p className="text-body-sm text-on-surface-variant">Semua fitur kecuali User Management</p>
+              <p className="text-body-sm text-on-surface-variant">Semua fitur kecuali Manajemen Pengguna</p>
             </div>
           </div>
           <div className="flex items-start gap-3 p-3 rounded-lg bg-surface-variant/30 border border-outline-variant/20">
             <span className="material-symbols-outlined text-on-surface-variant text-[20px] mt-0.5">person</span>
             <div>
-              <p className="text-label-md font-label-md text-on-background font-bold">Worker</p>
-              <p className="text-body-sm text-on-surface-variant">Dashboard, Orders, dan Customers</p>
+              <p className="text-label-md font-label-md text-on-background font-bold">Karyawan</p>
+              <p className="text-body-sm text-on-surface-variant">Tugas laundry dan pesanan</p>
             </div>
           </div>
         </div>
@@ -214,17 +214,17 @@ export function UserManagement() {
       {!isLoading && !error && (
         <div className="bg-surface-container-lowest rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-outline-variant/20 overflow-hidden p-6">
           <div className="overflow-x-auto w-full">
-            <Table aria-label="User Table" removeWrapper shadow="none" className="min-w-max w-full">
+            <Table aria-label="Tabel Pengguna" removeWrapper shadow="none" className="min-w-max w-full">
             <TableHeader>
-              <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">User</TableColumn>
-              <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Username</TableColumn>
-              <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Role</TableColumn>
+              <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Pengguna</TableColumn>
+              <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Nama Pengguna</TableColumn>
+              <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Peran</TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Cabang / Outlet</TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Dibuat</TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider text-right">Aksi</TableColumn>
             </TableHeader>
             <TableBody emptyContent={
-              <EmptyState icon="group_add" title="Belum ada user" description="Tambah user baru untuk memulai." />
+              <EmptyState icon="group_add" title="Belum ada pengguna" description="Tambah pengguna baru untuk memulai." />
             }>
               {users.map((u) => (
                 <TableRow key={u.id} className="hover:bg-surface-container-lowest transition-colors group">
@@ -263,7 +263,7 @@ export function UserManagement() {
                           {u.branchName}
                         </span>
                       ) : (
-                        <span className="text-on-surface-variant/50 italic text-label-sm">Belum diassign</span>
+                        <span className="text-on-surface-variant/50 italic text-label-sm">Belum ditugaskan</span>
                       )
                     ) : (
                       <span className="text-on-surface-variant/50 text-label-sm">Semua Cabang</span>
@@ -277,7 +277,7 @@ export function UserManagement() {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">
-                      <Tooltip content="Edit User">
+                      <Tooltip content="Ubah Pengguna">
                         <Button
                           isIconOnly
                           size="sm"
@@ -288,7 +288,7 @@ export function UserManagement() {
                           <span className="material-symbols-outlined text-[20px]">edit</span>
                         </Button>
                       </Tooltip>
-                      <Tooltip content="Ubah Role">
+                      <Tooltip content="Ubah Peran">
                         <Button
                           isIconOnly
                           size="sm"
@@ -299,7 +299,7 @@ export function UserManagement() {
                           <span className="material-symbols-outlined text-[20px]">manage_accounts</span>
                         </Button>
                       </Tooltip>
-                      <Tooltip content="Hapus User">
+                      <Tooltip content="Hapus Pengguna">
                         <Button
                           isIconOnly
                           size="sm"
@@ -335,7 +335,7 @@ export function UserManagement() {
           setFormRole('worker');
           setShowPassword(false);
         }}
-        title="Tambah User Baru"
+        title="Tambah Pengguna Baru"
         onSubmit={handleCreateUser}
         isLoading={createMutation.isPending}
         isSubmitDisabled={!formName.trim() || !formUsername.trim() || !formPassword.trim() || createMutation.isPending}
@@ -352,10 +352,10 @@ export function UserManagement() {
           />
           <Input
             type="text"
-            label="Username"
+            label="Nama Pengguna"
             value={formUsername}
             onChange={(e) => setFormUsername(e.target.value)}
-            placeholder="username"
+            placeholder="Masukkan nama pengguna"
             variant="bordered"
           />
           <Input
@@ -368,7 +368,7 @@ export function UserManagement() {
           />
           <Input
             type={showPassword ? 'text' : 'password'}
-            label="Password"
+            label="Kata Sandi"
             value={formPassword}
             onChange={(e) => setFormPassword(e.target.value)}
             placeholder="Minimal 8 karakter"
@@ -388,12 +388,12 @@ export function UserManagement() {
             }
           />
           <Select
-            label="Role"
+            label="Peran"
             selectedKeys={formRole ? [formRole] : []}
             onChange={(e) => setFormRole(e.target.value as UserRole)}
             variant="bordered"
           >
-            <SelectItem key="worker" value="worker">Worker</SelectItem>
+            <SelectItem key="worker" value="worker">Karyawan</SelectItem>
             <SelectItem key="admin" value="admin">Admin</SelectItem>
             <SelectItem key="super_admin" value="super_admin">Super Admin</SelectItem>
           </Select>
@@ -423,32 +423,32 @@ export function UserManagement() {
           setIsRoleModalOpen(false);
           setSelectedUserId(null);
         }}
-        title="Ubah Role User"
+        title="Ubah Peran Pengguna"
         onSubmit={handleUpdateRole}
         isLoading={updateRoleMutation.isPending}
         isSubmitDisabled={updateRoleMutation.isPending}
       >
         <div className="flex flex-col gap-4">
           <Select
-            label="Pilih Role Baru"
+            label="Pilih Peran Baru"
             selectedKeys={selectedRole ? [selectedRole] : []}
             onChange={(e) => setSelectedRole(e.target.value as UserRole)}
             variant="bordered"
           >
-            <SelectItem key="worker" value="worker">Worker</SelectItem>
+            <SelectItem key="worker" value="worker">Karyawan</SelectItem>
             <SelectItem key="admin" value="admin">Admin</SelectItem>
             <SelectItem key="super_admin" value="super_admin">Super Admin</SelectItem>
           </Select>
           <div className="bg-surface-container-low rounded-xl p-4 border border-outline-variant/20">
             <p className="text-label-sm font-label-sm text-on-surface-variant mb-2">Hak Akses Role:</p>
             {selectedRole === 'super_admin' && (
-              <p className="text-body-sm text-on-surface">Semua fitur termasuk User Management</p>
+              <p className="text-body-sm text-on-surface">Semua fitur termasuk Manajemen Pengguna</p>
             )}
             {selectedRole === 'admin' && (
-              <p className="text-body-sm text-on-surface">Semua fitur kecuali User Management</p>
+              <p className="text-body-sm text-on-surface">Semua fitur kecuali Manajemen Pengguna</p>
             )}
             {selectedRole === 'worker' && (
-              <p className="text-body-sm text-on-surface">Dashboard, Orders, dan Customers</p>
+              <p className="text-body-sm text-on-surface">Tugas laundry dan pesanan</p>
             )}
           </div>
         </div>
@@ -463,7 +463,7 @@ export function UserManagement() {
           setEditPassword('');
           setShowEditPassword(false);
         }}
-        title="Edit User"
+        title="Ubah Pengguna"
         onSubmit={handleUpdateUser}
         isLoading={updateUserMutation.isPending}
         isSubmitDisabled={!editName.trim() || !editUsername.trim() || updateUserMutation.isPending}
@@ -479,10 +479,10 @@ export function UserManagement() {
           />
           <Input
             type="text"
-            label="Username"
+            label="Nama Pengguna"
             value={editUsername}
             onChange={(e) => setEditUsername(e.target.value)}
-            placeholder="Username login"
+            placeholder="Nama pengguna untuk masuk"
             variant="bordered"
           />
           <Input
@@ -495,10 +495,10 @@ export function UserManagement() {
           />
           <Input
             type={showEditPassword ? 'text' : 'password'}
-            label="Password Baru"
+            label="Kata Sandi Baru"
             value={editPassword}
             onChange={(e) => setEditPassword(e.target.value)}
-            placeholder="Biarkan kosong jika tidak ingin mengubah password"
+            placeholder="Kosongkan jika tidak ingin mengubah kata sandi"
             variant="bordered"
             endContent={
               <Button
@@ -536,7 +536,7 @@ export function UserManagement() {
         isOpen={confirmState.open}
         onClose={() => setConfirmState({ open: false, data: null })}
         onConfirm={onConfirmDelete}
-        title="Hapus User"
+        title="Hapus Pengguna"
         message={`Hapus user "${confirmState.data?.name}"? Aksi ini tidak bisa dibatalkan.`}
         confirmText="Hapus"
         cancelText="Batal"

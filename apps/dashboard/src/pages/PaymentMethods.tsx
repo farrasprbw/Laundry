@@ -80,7 +80,7 @@ export function PaymentMethods() {
         <div>
           <h2 className="text-headline-lg font-headline-lg text-on-background flex items-center gap-2">
             <span className="material-symbols-outlined text-primary text-3xl">account_balance_wallet</span>
-            Payment Methods
+            Metode Pembayaran
           </h2>
           <p className="text-body-md font-body-md text-on-surface-variant mt-1">Kelola metode pembayaran yang tersedia.</p>
         </div>
@@ -106,7 +106,7 @@ export function PaymentMethods() {
 
       {error && (
         <div className="bg-error-container/30 border border-error/30 rounded-xl p-6 text-center">
-          <p className="text-error font-label-md">Gagal memuat data payment methods</p>
+          <p className="text-error font-label-md">Gagal memuat data metode pembayaran</p>
         </div>
       )}
 
@@ -114,7 +114,7 @@ export function PaymentMethods() {
       {!isLoading && !error && (
         <div className="bg-surface-container-lowest rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-outline-variant/20 overflow-hidden flex flex-col p-6">
           <div className="overflow-x-auto w-full">
-            <Table aria-label="Payment Methods Table" removeWrapper shadow="none" className="min-w-max w-full">
+            <Table aria-label="Tabel Metode Pembayaran" removeWrapper shadow="none" className="min-w-max w-full">
             <TableHeader>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Nama Metode</TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Status</TableColumn>
@@ -142,12 +142,12 @@ export function PaymentMethods() {
                       color={method.isActive ? "primary" : "default"}
                       className="cursor-pointer font-bold border hover:opacity-80 transition-opacity"
                     >
-                      {method.isActive ? 'Active' : 'Inactive'}
+                      {method.isActive ? 'Aktif' : 'Tidak Aktif'}
                     </Chip>
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-2">
-                      <Tooltip content="Edit">
+                      <Tooltip content="Ubah">
                         <Button
                           isIconOnly
                           size="sm"
@@ -158,7 +158,7 @@ export function PaymentMethods() {
                           <span className="material-symbols-outlined text-[20px]">edit</span>
                         </Button>
                       </Tooltip>
-                      <Tooltip content="Delete">
+                      <Tooltip content="Hapus">
                         <Button
                           isIconOnly
                           size="sm"
@@ -186,7 +186,7 @@ export function PaymentMethods() {
       <Modal
         isOpen={isModalOpen}
         onClose={closeModal}
-        title={editingMethod ? "Edit Metode Pembayaran" : "Tambah Metode Pembayaran"}
+        title={editingMethod ? "Ubah Metode Pembayaran" : "Tambah Metode Pembayaran"}
         onSubmit={handleSubmit}
         isSubmitDisabled={!newMethodName.trim() || createMutation.isPending || updateMutation.isPending}
         isLoading={createMutation.isPending || (updateMutation.isPending && !!editingMethod)}

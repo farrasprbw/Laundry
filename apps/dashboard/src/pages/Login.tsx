@@ -21,7 +21,7 @@ export function Login() {
       await login(username, password);
     } catch (error: unknown) {
       const err = error as { response?: { data?: { message?: string; error?: string } }; message?: string };
-      setError(err.message || 'Login failed. Please try again.');
+      setError(err.message || 'Gagal masuk. Silakan coba lagi.');
     } finally {
       setLoading(false);
     }
@@ -47,8 +47,8 @@ export function Login() {
               <span className="material-symbols-outlined text-[40px]" style={{ fontVariationSettings: "'FILL' 1" }}>water_drop</span>
               <h1 className="font-headline-lg text-headline-lg text-primary tracking-tight">Laundry</h1>
             </div>
-            <h2 className="font-headline-md text-headline-md text-on-surface mt-stack-md">Welcome Back</h2>
-            <p className="font-body-md text-body-md text-on-surface-variant mt-stack-sm">Login to manage your laundry</p>
+            <h2 className="font-headline-md text-headline-md text-on-surface mt-stack-md">Selamat Datang Kembali</h2>
+            <p className="font-body-md text-body-md text-on-surface-variant mt-stack-sm">Masuk untuk mengelola laundry Anda</p>
           </div>
 
           {/* Error Message */}
@@ -66,8 +66,8 @@ export function Login() {
             <Input
               id="username"
               name="username"
-              placeholder="Enter your username"
-              label="Username"
+              placeholder="Masukkan nama pengguna Anda"
+              label="Nama Pengguna"
               isRequired
               isDisabled={loading}
               variant="bordered"
@@ -78,8 +78,8 @@ export function Login() {
             <Input
               id="password"
               name="password"
-              placeholder="Enter your password"
-              label="Password"
+              placeholder="Masukkan kata sandi Anda"
+              label="Kata Sandi"
               type={showPassword ? 'text' : 'password'}
               isRequired
               isDisabled={loading}
@@ -92,7 +92,7 @@ export function Login() {
                   variant="light"
                   onPress={() => setShowPassword(!showPassword)}
                   className="text-outline hover:text-on-surface"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
                 >
                   <span className="material-symbols-outlined text-[20px]">
                     {showPassword ? 'visibility_off' : 'visibility'}
@@ -109,7 +109,7 @@ export function Login() {
               isLoading={loading}
               endContent={!loading && <span className="material-symbols-outlined text-[20px]">arrow_forward</span>}
             >
-              {loading ? 'Signing in...' : 'Login'}
+              {loading ? 'Sedang masuk...' : 'Masuk'}
             </Button>
           </form>
         </div>

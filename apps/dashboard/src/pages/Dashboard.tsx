@@ -62,7 +62,7 @@ function ChartTooltip({
             />
             <span className="text-on-surface-variant">{entry.name}:</span>
             <span className="font-semibold text-on-background">
-              {entry.name === "Orders"
+              {entry.name === "Pesanan"
                 ? entry.value
                 : formatRupiah(Number(entry.value))}
             </span>
@@ -77,7 +77,7 @@ function ChangeBadge({ percent }: { percent: number }) {
   if (percent === 0)
     return (
       <span className="text-label-sm text-on-surface-variant ml-2">
-        • 0% vs last month
+        • 0% vs bulan lalu
       </span>
     );
   const isPositive = percent > 0;
@@ -86,7 +86,7 @@ function ChangeBadge({ percent }: { percent: number }) {
       className={`text-label-sm ml-2 font-medium ${isPositive ? "text-success" : "text-error"}`}
     >
       {isPositive ? "▲" : "▼"} {Math.abs(percent)}%{" "}
-      <span className="text-on-surface-variant font-normal">vs last month</span>
+      <span className="text-on-surface-variant font-normal">vs bulan lalu</span>
     </span>
   );
 }
@@ -115,8 +115,8 @@ export function Dashboard() {
       day: "numeric",
       month: "short",
     }),
-    Income: t.income,
-    Expenses: t.expenses,
+    Pemasukan: t.income,
+    Pengeluaran: t.expenses,
   }));
 
   const STATUS_COLORS: Record<
@@ -126,6 +126,12 @@ export function Dashboard() {
     PROCESS: "primary",
     FINISHED: "secondary",
     TAKEN: "default",
+  };
+
+  const STATUS_LABELS: Record<string, string> = {
+    PROCESS: "Diproses",
+    FINISHED: "Selesai",
+    TAKEN: "Sudah Diambil",
   };
 
   return (
@@ -154,7 +160,7 @@ export function Dashboard() {
           }
           className="px-6 py-6 rounded-lg text-label-md font-label-md shadow-sm text-white"
         >
-          Order Baru
+          Pesanan Baru
         </Button>
       </div>
 
@@ -168,7 +174,7 @@ export function Dashboard() {
             <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-stack-md shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition-all duration-300">
               <div className="flex justify-between items-start mb-4">
                 <p className="text-label-md font-label-md text-on-surface-variant">
-                  Income Today
+                  Pemasukan Hari Ini
                 </p>
                 <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
                   <span className="material-symbols-outlined text-primary text-[18px]">
@@ -185,7 +191,7 @@ export function Dashboard() {
                     <span className="material-symbols-outlined text-[14px]">
                       today
                     </span>
-                    Today
+                    Hari Ini
                   </p>
                   {analytics && (
                     <ChangeBadge
@@ -200,7 +206,7 @@ export function Dashboard() {
             <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-stack-md shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition-all duration-300">
               <div className="flex justify-between items-start mb-4">
                 <p className="text-label-md font-label-md text-on-surface-variant">
-                  Expenses Today
+                  Pengeluaran Hari Ini
                 </p>
                 <div className="w-8 h-8 rounded-full bg-error/10 flex items-center justify-center">
                   <span className="material-symbols-outlined text-error text-[18px]">
@@ -217,7 +223,7 @@ export function Dashboard() {
                     <span className="material-symbols-outlined text-[14px]">
                       today
                     </span>
-                    Today
+                    Hari Ini
                   </p>
                   {analytics && (
                     <ChangeBadge
@@ -233,7 +239,7 @@ export function Dashboard() {
               <div className="absolute -right-6 -top-6 w-24 h-24 bg-white/10 rounded-full blur-2xl"></div>
               <div className="flex justify-between items-start mb-4 relative z-10">
                 <p className="text-label-md font-label-md text-primary-fixed">
-                  Net Profit
+                  Laba Bersih
                 </p>
                 <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm">
                   <span className="material-symbols-outlined text-white text-[18px]">
@@ -246,7 +252,7 @@ export function Dashboard() {
                   {formatRupiah(stats?.todayProfit ?? 0)}
                 </h3>
                 <p className="text-label-sm font-label-sm text-primary-fixed mt-1">
-                  Today's Earnings
+                  Laba Hari Ini
                 </p>
               </div>
             </div>
@@ -255,7 +261,7 @@ export function Dashboard() {
             <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-stack-md shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition-all duration-300">
               <div className="flex justify-between items-start mb-4">
                 <p className="text-label-md font-label-md text-on-surface-variant">
-                  Total Orders
+                  Total Pesanan
                 </p>
                 <div className="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center">
                   <span className="material-symbols-outlined text-on-surface text-[18px]">
@@ -272,7 +278,7 @@ export function Dashboard() {
                     <span className="material-symbols-outlined text-[14px]">
                       today
                     </span>
-                    Today
+                    Hari Ini
                   </p>
                   {analytics && (
                     <ChangeBadge
@@ -287,7 +293,7 @@ export function Dashboard() {
             <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-stack-md shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition-all duration-300">
               <div className="flex justify-between items-start mb-4">
                 <p className="text-label-md font-label-md text-on-surface-variant">
-                  Pending Pickups
+                  Menunggu Pengambilan
                 </p>
                 <div className="w-8 h-8 rounded-full bg-[#fef08a]/30 flex items-center justify-center">
                   <span className="material-symbols-outlined text-[#854d0e] text-[18px]">
@@ -303,7 +309,7 @@ export function Dashboard() {
                   <span className="material-symbols-outlined text-[14px]">
                     schedule
                   </span>
-                  Needs Action
+                  Perlu Ditindaklanjuti
                 </p>
               </div>
             </div>
@@ -318,10 +324,10 @@ export function Dashboard() {
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
             <div>
               <h3 className="text-headline-md font-headline-md text-on-background">
-                Financial Trend
+                Tren Keuangan
               </h3>
               <p className="text-label-md font-label-md text-on-surface-variant">
-                Income vs Expenses
+                Pemasukan vs Pengeluaran
               </p>
             </div>
             <ButtonGroup size="sm" variant="flat">
@@ -408,14 +414,14 @@ export function Dashboard() {
                   <Tooltip content={<ChartTooltip />} />
                   <Area
                     type="monotone"
-                    dataKey="Expenses"
+                    dataKey="Pengeluaran"
                     stroke="#ba1a1a"
                     strokeWidth={1.5}
                     fill="url(#expenseGradient)"
                   />
                   <Area
                     type="monotone"
-                    dataKey="Income"
+                    dataKey="Pemasukan"
                     stroke="#0058be"
                     strokeWidth={2.5}
                     fill="url(#incomeGradient)"
@@ -430,13 +436,13 @@ export function Dashboard() {
         <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.02)] p-stack-md flex flex-col h-full">
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-headline-md font-headline-md text-on-background">
-              Monthly Summary
+              Ringkasan Bulanan
             </h3>
           </div>
           <div className="flex-1 flex flex-col justify-center gap-6">
             <div className="text-center">
               <p className="text-label-md font-label-md text-on-surface-variant mb-2">
-                Total Income (Bulan Ini)
+                Total Pemasukan (Bulan Ini)
               </p>
               {statsLoading ? (
                 <div className="h-10 w-32 mx-auto bg-surface-variant/50 rounded animate-pulse" />
@@ -449,7 +455,7 @@ export function Dashboard() {
 
             <div className="bg-surface-bright rounded-lg p-6 border border-outline-variant/20 flex flex-col items-center justify-center">
               <p className="text-label-md font-label-md text-on-surface-variant mb-3">
-                Customer Satisfaction
+                Kepuasan Pelanggan
               </p>
               {analyticsLoading ? (
                 <Spinner size="sm" />
@@ -528,15 +534,15 @@ export function Dashboard() {
         {/* Top Categories */}
         <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.02)] p-stack-md">
           <h3 className="text-headline-md font-headline-md text-on-background mb-4">
-            Kategori Terlaris Bulan Ini
+            Layanan Terlaris Bulan Ini
           </h3>
           {analyticsLoading ? (
             <CardSkeleton count={5} layout="horizontal" />
           ) : analytics?.topCategories?.length === 0 ? (
             <EmptyState
               icon="category"
-              title="Belum ada order"
-              description="Belum ada data kategori bulan ini."
+              title="Belum ada pesanan"
+              description="Belum ada data layanan bulan ini."
             />
           ) : (
             <div className="flex flex-col gap-4">
@@ -654,11 +660,11 @@ export function Dashboard() {
       {/* Recent Orders Table */}
       <div className="mt-gutter bg-surface-container-lowest border border-outline-variant/30 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.02)] overflow-hidden p-6">
         <h3 className="text-headline-md font-headline-md text-on-background mb-4">
-          Recent Orders
+          Pesanan Terbaru
         </h3>
         <div className="overflow-x-auto w-full">
           <Table
-            aria-label="Recent Orders Table"
+            aria-label="Tabel Pesanan Terbaru"
             removeWrapper
             shadow="none"
             classNames={{ thead: ordersLoading ? "hidden" : "" }}
@@ -666,28 +672,28 @@ export function Dashboard() {
           >
             <TableHeader>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
-                Order ID
+                ID Pesanan
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
-                Customer
+                Pelanggan
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
-                Service
+                Layanan
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
-                Qty
+                Jumlah
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
                 Status
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider text-right">
-                Amount
+                Total
               </TableColumn>
             </TableHeader>
             <TableBody
               isLoading={ordersLoading}
               loadingContent={<TableSkeleton rows={5} columns={5} />}
-              emptyContent="Belum ada order"
+              emptyContent="Belum ada pesanan"
             >
               {recentOrders.map((order) => (
                 <TableRow
@@ -718,7 +724,7 @@ export function Dashboard() {
                       variant="flat"
                       color={STATUS_COLORS[order.status] ?? "default"}
                     >
-                      {order.status}
+                      {STATUS_LABELS[order.status] ?? order.status}
                     </Chip>
                   </TableCell>
                   <TableCell className="py-4 text-right font-medium">

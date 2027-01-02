@@ -21,7 +21,7 @@ router.get("/auto-finish", async (req: Request, res: Response) => {
     if (cronSecret) {
       const authHeader = req.headers.authorization;
       if (req.query.key !== cronSecret && authHeader !== `Bearer ${cronSecret}`) {
-        res.status(401).json({ error: "Unauthorized" });
+        res.status(401).json({ error: "Tidak berwenang" });
         return;
       }
     }
@@ -35,7 +35,7 @@ router.get("/auto-finish", async (req: Request, res: Response) => {
     });
   } catch (err) {
     console.error("[CRON] Auto-finish failed:", err);
-    res.status(500).json({ error: "Auto-finish failed" });
+    res.status(500).json({ error: "Gagal menyelesaikan pesanan otomatis" });
   }
 });
 

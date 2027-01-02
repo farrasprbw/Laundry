@@ -15,7 +15,7 @@ router.get("/summary", async (_req: AuthRequest, res: Response) => {
     res.json(summary);
   } catch (err) {
     console.error("Failed to get receivables summary:", err);
-    res.status(500).json({ error: "Failed to get receivables summary" });
+    res.status(500).json({ error: "Gagal memuat ringkasan piutang" });
   }
 });
 
@@ -26,7 +26,7 @@ router.get("/aging", async (_req: AuthRequest, res: Response) => {
     res.json(aging);
   } catch (err) {
     console.error("Failed to get receivables aging:", err);
-    res.status(500).json({ error: "Failed to get receivables aging" });
+    res.status(500).json({ error: "Gagal memuat umur piutang" });
   }
 });
 
@@ -37,7 +37,7 @@ router.get("/by-customer", async (_req: AuthRequest, res: Response) => {
     res.json(customers);
   } catch (err) {
     console.error("Failed to get receivables by customer:", err);
-    res.status(500).json({ error: "Failed to get receivables by customer" });
+    res.status(500).json({ error: "Gagal memuat piutang per pelanggan" });
   }
 });
 
@@ -48,7 +48,7 @@ router.get("/by-customer/:customerId/orders", async (req: AuthRequest, res: Resp
     res.json(orders);
   } catch (err) {
     console.error("Failed to get customer unpaid orders:", err);
-    res.status(500).json({ error: "Failed to get customer unpaid orders" });
+    res.status(500).json({ error: "Gagal memuat pesanan pelanggan yang belum lunas" });
   }
 });
 
@@ -63,7 +63,7 @@ router.post("/reminder/:customerId", async (req: AuthRequest, res: Response) => 
     }
   } catch (err) {
     console.error("Failed to send reminder:", err);
-    res.status(500).json({ error: err instanceof Error ? err.message : "Failed to send reminder" });
+    res.status(500).json({ error: err instanceof Error ? err.message : "Gagal mengirim pengingat" });
   }
 });
 

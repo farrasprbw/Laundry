@@ -11,18 +11,18 @@ router.get("/", requireAuth, async (_req: AuthRequest, res: Response) => {
     const methods = await paymentMethodService.listActive();
     res.json(methods);
   } catch (err) {
-    res.status(500).json({ error: "Failed to list payment methods" });
+    res.status(500).json({ error: "Gagal memuat daftar metode pembayaran" });
   }
 });
 
 router.get("/:id", requireAuth, async (req: AuthRequest, res: Response) => {
   try {
     const method = await paymentMethodService.getById(req.params.id as string);
-    if (!method) { res.status(404).json({ error: "Payment method not found" }); return; }
+    if (!method) { res.status(404).json({ error: "Metode pembayaran tidak ditemukan" }); return; }
     res.json(method);
   } catch (error: unknown) {
     const err = error as Error & { code?: string };
-    res.status(400).json({ error: err.message || "Failed to create payment method" });
+    res.status(400).json({ error: err.message || "Gagal membuat metode pembayaran" });
   }
 });
 
@@ -31,41 +31,41 @@ router.post("/", requireAuth, requireRole("admin", "super_admin"), async (req: A
   try {
     const { name } = req.body;
     if (!name) {
-      res.status(400).json({ error: "Missing required field: name" }); return;
+      res.status(400).json({ error: "Data wajib belum lengkap: name" }); return;
     }
     const method = await paymentMethodService.create({ name });
     res.status(201).json(method);
   } catch (error: unknown) {
     const err = error as Error & { code?: string };
     if (err?.code === "23505") {
-      res.status(409).json({ error: "Payment method with this name already exists" }); return;
+      res.status(409).json({ error: "Metode pembayaran dengan nama ini sudah ada" }); return;
     }
-    res.status(500).json({ error: "Failed to create payment method" });
+    res.status(500).json({ error: "Gagal membuat metode pembayaran" });
   }
 });
 
 router.put("/:id", requireAuth, requireRole("admin", "super_admin"), async (req: AuthRequest, res: Response) => {
   try {
     const method = await paymentMethodService.update(req.params.id as string, req.body);
-    if (!method) { res.status(404).json({ error: "Payment method not found" }); return; }
+    if (!method) { res.status(404).json({ error: "Metode pembayaran tidak ditemukan" }); return; }
     res.json(method);
   } catch (error: unknown) {
     const err = error as Error & { code?: string };
     if (err?.code === "23505") {
-      res.status(409).json({ error: "Payment method with this name already exists" }); return;
+      res.status(409).json({ error: "Metode pembayaran dengan nama ini sudah ada" }); return;
     }
-    res.status(500).json({ error: "Failed to update payment method" });
+    res.status(500).json({ error: "Gagal memperbarui metode pembayaran" });
   }
 });
 
 router.delete("/:id", requireAuth, requireRole("admin", "super_admin"), async (req: AuthRequest, res: Response) => {
   try {
     const method = await paymentMethodService.delete(req.params.id as string);
-    if (!method) { res.status(404).json({ error: "Payment method not found" }); return; }
-    res.json({ message: "Payment method deleted", method });
+    if (!method) { res.status(404).json({ error: "Metode pembayaran tidak ditemukan" }); return; }
+    res.json({ message: "Metode pembayaran berhasil dihapus", method });
   } catch (error: unknown) {
     const err = error as Error;
-    res.status(400).json({ error: err.message || "Failed to update payment method" });
+    res.status(400).json({ error: err.message || "Gagal memperbarui metode pembayaran" });
   }
 });
 

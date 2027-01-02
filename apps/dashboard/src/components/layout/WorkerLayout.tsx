@@ -21,7 +21,7 @@ export function WorkerLayout() {
       <header className="h-16 px-4 fixed top-0 left-0 w-full bg-surface/80 backdrop-blur-lg border-b border-outline-variant/30 flex items-center justify-between z-50">
         <div className="flex items-center gap-2">
           <span className="material-symbols-outlined text-primary text-[28px]">local_laundry_service</span>
-          <h1 className="text-title-lg font-bold text-on-surface">Laundry Worker</h1>
+          <h1 className="text-title-lg font-bold text-on-surface">Karyawan Laundry</h1>
         </div>
         
         <Dropdown placement="bottom-end">
@@ -36,9 +36,9 @@ export function WorkerLayout() {
               </div>
             </Button>
           </DropdownTrigger>
-          <DropdownMenu aria-label="Profile Actions" variant="flat">
+          <DropdownMenu aria-label="Aksi Profil" variant="flat">
             <DropdownItem key="profile" className="h-14 gap-2 text-on-surface">
-              <p className="font-semibold">Signed in as</p>
+              <p className="font-semibold">Masuk sebagai</p>
               <p className="font-semibold text-primary">{session?.user?.name}</p>
             </DropdownItem>
             <DropdownItem 
@@ -47,7 +47,7 @@ export function WorkerLayout() {
               startContent={<span className="material-symbols-outlined text-[18px]">logout</span>}
               onPress={() => logout()}
             >
-              Log Out
+              Keluar
             </DropdownItem>
           </DropdownMenu>
         </Dropdown>

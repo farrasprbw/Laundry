@@ -38,14 +38,14 @@ export function Receivables() {
     sendReminder.mutate(customerId, {
       onSuccess: () => {
         setAlertState({
-          message: `Reminder terkirim ke ${customerName}`,
+          message: `Pengingat terkirim ke ${customerName}`,
           color: "success",
         });
         setTimeout(() => setAlertState(null), 3000);
       },
       onError: (err: Error) => {
         setAlertState({
-          message: `Gagal kirim reminder: ${err.message || "Unknown error"}`,
+          message: `Gagal mengirim pengingat: ${err.message || "Kesalahan tidak diketahui"}`,
           color: "danger",
         });
         setTimeout(() => setAlertState(null), 3000);
@@ -69,10 +69,10 @@ export function Receivables() {
             >
               account_balance
             </span>
-            Piutang (Accounts Receivable)
+            Piutang
           </h2>
           <p className="text-body-md font-body-md text-on-surface-variant mt-2">
-            Monitor dan kelola tagihan pelanggan yang belum dibayar.
+            Pantau dan kelola tagihan pelanggan yang belum dibayar.
           </p>
         </div>
       </header>
@@ -107,14 +107,14 @@ export function Receivables() {
               </span>
             </div>
             <h3 className="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">
-              Order Belum Lunas
+              Pesanan Belum Lunas
             </h3>
           </div>
           <div className="text-display-sm font-display-sm text-on-surface mb-2">
             {loadingSummary ? (
               <Skeleton className="h-10 w-24 rounded-lg" />
             ) : (
-              `${summary?.unpaidCount ?? 0} Order`
+              `${summary?.unpaidCount ?? 0} Pesanan`
             )}
           </div>
         </div>
@@ -143,7 +143,7 @@ export function Receivables() {
       {/* Aging Analysis */}
       <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-6 shadow-sm mb-10">
         <h3 className="text-headline-md font-headline-md text-on-background mb-6">
-          Aging Analysis (Umur Piutang)
+          Analisis Umur Piutang
         </h3>
         {loadingAging ? (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -173,7 +173,7 @@ export function Receivables() {
                   {formatRupiah(bucket.amount)}
                 </p>
                 <p className="text-label-sm text-on-surface-variant">
-                  {bucket.count} order
+                  {bucket.count} pesanan
                 </p>
               </div>
             ))}
@@ -188,7 +188,7 @@ export function Receivables() {
         </h3>
         <div className="overflow-x-auto w-full">
           <Table
-            aria-label="Customer Receivables Table"
+            aria-label="Tabel Piutang Pelanggan"
             removeWrapper
             shadow="none"
             classNames={{ thead: loadingCustomers ? "hidden" : "" }}
@@ -201,10 +201,10 @@ export function Receivables() {
                 TOTAL PIUTANG
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
-                JUMLAH ORDER
+                JUMLAH PESANAN
               </TableColumn>
               <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
-                ORDER TERTUA
+                PESANAN TERTUA
               </TableColumn>
               <TableColumn
                 align="center"
@@ -249,7 +249,7 @@ export function Receivables() {
                   </TableCell>
                   <TableCell>
                     <Chip size="sm" variant="flat" color="warning">
-                      {customer.orderCount} Order
+                      {customer.orderCount} Pesanan
                     </Chip>
                   </TableCell>
                   <TableCell>
@@ -282,7 +282,7 @@ export function Receivables() {
                         handleSendReminder(customer.id, customer.name)
                       }
                     >
-                      Remind
+                      Ingatkan
                     </Button>
                   </TableCell>
                 </TableRow>

@@ -191,7 +191,7 @@ export const reportService = {
       orders: ordersData, 
       expenses: expensesData,
       totalIncome: summary.totalIncome, totalExpenses: summary.totalExpenses,
-      netProfit: summary.netProfit, reportTitle: `Report ${dateFrom} - ${dateTo}`,
+      netProfit: summary.netProfit, reportTitle: `Laporan ${dateFrom} - ${dateTo}`,
     });
   },
 

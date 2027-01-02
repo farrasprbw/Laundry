@@ -86,7 +86,7 @@ export const branchService = {
       if (requestedBranchId) {
         const branch = await this.getActiveBranchById(requestedBranchId);
         if (!branch) {
-          throw new BranchScopeError(400, "Branch not found or not active");
+          throw new BranchScopeError(400, "Cabang tidak ditemukan atau sedang tidak aktif");
         }
         return {
           kind: "branch",
@@ -98,7 +98,7 @@ export const branchService = {
     }
 
     if (user.role !== "worker") {
-      throw new BranchScopeError(403, "Role is not allowed to access orders");
+      throw new BranchScopeError(403, "Peran ini tidak diizinkan mengakses pesanan");
     }
 
     const activeBranches = await this.listBranches();
@@ -125,8 +125,8 @@ export const branchService = {
     throw new BranchScopeError(
       403,
       activeBranches.length === 0
-        ? "No active branch is configured. Create or activate a branch and assign this worker to it before accessing orders."
-        : "Worker account is not assigned to a branch. Assign this worker to a branch before accessing orders."
+        ? "Belum ada cabang aktif. Buat atau aktifkan cabang, lalu tetapkan pekerja ini ke cabang tersebut sebelum mengakses pesanan."
+        : "Akun pekerja belum ditetapkan ke cabang. Tetapkan pekerja ini ke cabang sebelum mengakses pesanan."
     );
   },
 
@@ -149,7 +149,7 @@ export const branchService = {
       if (requestedBranchId) {
         const branch = await this.getActiveBranchById(requestedBranchId);
         if (!branch) {
-          throw new BranchScopeError(400, "Branch not found or not active");
+          throw new BranchScopeError(400, "Cabang tidak ditemukan atau sedang tidak aktif");
         }
         return branch.id;
       }
@@ -165,12 +165,12 @@ export const branchService = {
 
       throw new BranchScopeError(
         400,
-        "branchId is required when multiple branches are active. Select the branch for this order."
+        "branchId wajib diisi jika ada beberapa cabang aktif. Pilih cabang untuk pesanan ini."
       );
     }
 
     if (user.role !== "worker") {
-      throw new BranchScopeError(403, "Role is not allowed to create orders");
+      throw new BranchScopeError(403, "Peran ini tidak diizinkan membuat pesanan");
     }
 
     if (user.branchId) {
@@ -184,8 +184,8 @@ export const branchService = {
     throw new BranchScopeError(
       403,
       activeBranches.length === 0
-        ? "No active branch is configured. Create or activate a branch and assign this worker to it before creating orders."
-        : "Worker account is not assigned to a branch. Assign this worker to a branch before creating orders."
+        ? "Belum ada cabang aktif. Buat atau aktifkan cabang, lalu tetapkan pekerja ini ke cabang tersebut sebelum membuat pesanan."
+        : "Akun pekerja belum ditetapkan ke cabang. Tetapkan pekerja ini ke cabang sebelum membuat pesanan."
     );
   },
 };

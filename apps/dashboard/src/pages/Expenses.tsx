@@ -16,12 +16,12 @@ import { MoneyInput } from '../components/ui/MoneyInput';
 import { formatMoneyInput, formatRupiah, parseMoneyInput } from '../lib/money';
 
 const CATEGORIES = [
-  { value: "detergent", label: "Detergent & Supplies", icon: "water_drop", color: "bg-primary-fixed-dim/30 text-on-primary-fixed-variant" },
-  { value: "electricity", label: "Electricity", icon: "bolt", color: "bg-surface-container-highest text-on-surface" },
-  { value: "water", label: "Water", icon: "water_damage", color: "bg-secondary-fixed/50 text-on-secondary-fixed-variant" },
-  { value: "maintenance", label: "Maintenance", icon: "build", color: "bg-error-container/50 text-on-error-container" },
-  { value: "rent", label: "Rent", icon: "store", color: "bg-tertiary-fixed/50 text-on-tertiary-fixed-variant" },
-  { value: "other", label: "Other", icon: "receipt_long", color: "bg-surface-variant text-on-surface-variant" },
+  { value: "detergent", label: "Deterjen & Perlengkapan", icon: "water_drop", color: "bg-primary-fixed-dim/30 text-on-primary-fixed-variant" },
+  { value: "electricity", label: "Listrik", icon: "bolt", color: "bg-surface-container-highest text-on-surface" },
+  { value: "water", label: "Air", icon: "water_damage", color: "bg-secondary-fixed/50 text-on-secondary-fixed-variant" },
+  { value: "maintenance", label: "Perawatan", icon: "build", color: "bg-error-container/50 text-on-error-container" },
+  { value: "rent", label: "Sewa", icon: "store", color: "bg-tertiary-fixed/50 text-on-tertiary-fixed-variant" },
+  { value: "other", label: "Lainnya", icon: "receipt_long", color: "bg-surface-variant text-on-surface-variant" },
 ];
 
 const getCategoryDisplay = (val: string) => {
@@ -34,7 +34,7 @@ const formatDate = (dateStr: string) => {
   const d = new Date(dateStr);
   return {
     date: new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short' }).format(d),
-    time: new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }).format(d)
+    time: new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).format(d)
   };
 };
 
@@ -45,7 +45,7 @@ const generateMonthOptions = () => {
     const d = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1);
     const month = d.getMonth() + 1;
     const year = d.getFullYear();
-    const label = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(d);
+    const label = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(d);
     const value = `${month}-${year}`;
     options.push({ label, value });
   }
@@ -135,7 +135,7 @@ export function Expenses() {
       setConfirmState({ open: false, data: null });
     } catch (err) {
       console.error(err);
-      showAlert("Failed to delete expense.", "danger");
+      showAlert("Gagal menghapus pengeluaran.", "danger");
     }
   };
 
@@ -165,7 +165,7 @@ export function Expenses() {
       setIsModalOpen(false);
     } catch (error) {
       console.error("Failed to save expense:", error);
-      showAlert("Failed to save expense. Please try again.", "danger");
+      showAlert("Gagal menyimpan pengeluaran. Silakan coba lagi.", "danger");
     } finally {
       setIsSubmitting(false);
     }
@@ -178,7 +178,7 @@ export function Expenses() {
     return () => document.removeEventListener("click", handleClickOutside);
   }, []);
 
-  const monthOptions = [{ label: "All Months", value: "" }, ...generateMonthOptions()];
+  const monthOptions = [{ label: "Semua Bulan", value: "" }, ...generateMonthOptions()];
   const expenses = expensesData?.data || [];
   const pagination = expensesData?.pagination;
 
@@ -187,8 +187,8 @@ export function Expenses() {
       {/* Header Section */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
         <div>
-          <h2 className="text-headline-lg font-headline-lg md:text-display-lg md:font-display-lg text-on-surface">Expenses</h2>
-          <p className="text-body-md font-body-md text-on-surface-variant mt-1">Track and manage facility operational costs.</p>
+          <h2 className="text-headline-lg font-headline-lg md:text-display-lg md:font-display-lg text-on-surface">Pengeluaran</h2>
+          <p className="text-body-md font-body-md text-on-surface-variant mt-1">Catat dan kelola biaya operasional laundry.</p>
         </div>
         <Button
           color="primary"
@@ -196,7 +196,7 @@ export function Expenses() {
           className="w-full md:w-auto font-semibold px-6 py-7 rounded-xl shadow-sm text-label-md text-white"
           startContent={<span className="material-symbols-outlined">add</span>}
         >
-          Add Expense
+          Tambah Pengeluaran
         </Button>
       </div>
 
@@ -205,7 +205,7 @@ export function Expenses() {
         {/* Search */}
         <Input
           className="w-full lg:w-96"
-          placeholder="Search expenses by description..."
+          placeholder="Cari pengeluaran berdasarkan deskripsi..."
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -216,7 +216,7 @@ export function Expenses() {
         <div className="flex w-full lg:w-auto gap-3">
           <Select
             aria-label="Filter Bulan"
-            placeholder="All Months"
+            placeholder="Semua Bulan"
             selectedKeys={selectedMonthYear ? [selectedMonthYear] : []}
             onChange={(e) => {
               setSelectedMonthYear(e.target.value);
@@ -253,12 +253,12 @@ export function Expenses() {
         ) : (
           <>
             <div className="overflow-x-auto w-full">
-              <Table aria-label="Expenses Table" removeWrapper shadow="none" className="min-w-max w-full">
+              <Table aria-label="Tabel Pengeluaran" removeWrapper shadow="none" className="min-w-max w-full">
               <TableHeader>
-                <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Date</TableColumn>
-                <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Category</TableColumn>
-                <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider hidden sm:table-cell">Description</TableColumn>
-                <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider text-right">Amount</TableColumn>
+                <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Tanggal</TableColumn>
+                <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Kategori</TableColumn>
+                <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider hidden sm:table-cell">Deskripsi</TableColumn>
+                <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider text-right">Jumlah</TableColumn>
                 <TableColumn className="bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider text-right">Aksi</TableColumn>
               </TableHeader>
               <TableBody>
@@ -307,7 +307,7 @@ export function Expenses() {
                               <span className="material-symbols-outlined text-[20px]">edit</span>
                             </Button>
                           </Tooltip>
-                          <Tooltip content="Delete">
+                          <Tooltip content="Hapus">
                             <Button
                               isIconOnly
                               size="sm"
@@ -334,7 +334,7 @@ export function Expenses() {
             {pagination && pagination.totalPages > 1 && (
               <div className="bg-surface-container-low/30 border-t border-outline-variant/20 px-6 py-4 flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant mt-4">
                 <span>
-                  Showing {(page - 1) * limit + 1} to {Math.min(page * limit, pagination.total)} of {pagination.total} entries
+                  Menampilkan {(page - 1) * limit + 1}–{Math.min(page * limit, pagination.total)} dari {pagination.total} data
                 </span>
                 <Pagination
                   total={pagination.totalPages}
@@ -354,7 +354,7 @@ export function Expenses() {
       <Modal
         isOpen={isModalOpen}
         onClose={() => !isSubmitting && setIsModalOpen(false)}
-        title={editingExpense ? "Edit Expense" : "Add New Expense"}
+        title={editingExpense ? "Edit Pengeluaran" : "Tambah Pengeluaran Baru"}
         onSubmit={handleSubmit}
         isLoading={isSubmitting}
         isSubmitDisabled={isSubmitting || parseMoneyInput(formData.amount) <= 0}
@@ -362,7 +362,7 @@ export function Expenses() {
         <div className="flex flex-col gap-4">
           <Input
             type="date"
-            label="Date *"
+            label="Tanggal *"
             value={formData.expenseDate}
             onChange={(e) => setFormData({ ...formData, expenseDate: e.target.value })}
             isRequired
@@ -371,7 +371,7 @@ export function Expenses() {
           />
 
           <Select
-            label="Category *"
+            label="Kategori *"
             selectedKeys={formData.category ? [formData.category] : []}
             onChange={(e) => setFormData({ ...formData, category: e.target.value })}
             isDisabled={isSubmitting}
@@ -385,7 +385,7 @@ export function Expenses() {
           </Select>
 
           <MoneyInput
-            label="Amount (IDR) *"
+            label="Jumlah (Rp) *"
             placeholder="0"
             isRequired
             isDisabled={isSubmitting}
@@ -402,8 +402,8 @@ export function Expenses() {
           />
 
           <Textarea
-            label="Description"
-            placeholder="Enter expense details"
+            label="Deskripsi"
+            placeholder="Masukkan detail pengeluaran"
             disabled={isSubmitting}
             value={formData.description}
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -416,10 +416,10 @@ export function Expenses() {
         isOpen={confirmState.open}
         onClose={() => setConfirmState({ open: false, data: null })}
         onConfirm={onConfirmDelete}
-        title="Delete Expense"
-        message="Are you sure you want to delete this expense? This action cannot be undone."
-        confirmText="Delete"
-        cancelText="Cancel"
+        title="Hapus Pengeluaran"
+        message="Apakah Anda yakin ingin menghapus pengeluaran ini? Tindakan ini tidak dapat dibatalkan."
+        confirmText="Hapus"
+        cancelText="Batal"
       />
     </div>
   );

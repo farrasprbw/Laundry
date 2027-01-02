@@ -68,7 +68,7 @@ export function Settings() {
           <span className="material-symbols-outlined text-[32px] text-primary">settings</span> Pengaturan Toko
         </h2>
         <p className="text-body-md font-body-md text-on-surface-variant mt-1">
-          Kelola informasi toko yang akan ditampilkan di struk, invoice, dan WhatsApp.
+          Kelola informasi toko yang akan ditampilkan di struk, nota, dan WhatsApp.
         </p>
       </div>
 
@@ -85,7 +85,7 @@ export function Settings() {
             value={formData.store_name}
             onChange={(e) => handleChange("store_name", e.target.value)}
             variant="bordered"
-            description="Ditampilkan sebagai header di struk dan invoice."
+            description="Ditampilkan sebagai kop di struk dan nota."
           />
           
           <Input
@@ -112,13 +112,13 @@ export function Settings() {
             value={formData.store_address_full}
             onChange={(e) => handleChange("store_address_full", e.target.value)}
             variant="bordered"
-            description="Ditampilkan di halaman invoice publik dan dikirim via WhatsApp."
+            description="Ditampilkan di halaman nota publik dan dikirim via WhatsApp."
           />
         </div>
 
         <div className="flex flex-col gap-4 mt-4">
           <h3 className="text-title-md font-semibold text-primary border-b border-outline-variant/30 pb-2">
-            Media & Link
+            Media & Tautan
           </h3>
           
           <div className="flex gap-4 items-start">
@@ -129,7 +129,7 @@ export function Settings() {
               onChange={(e) => handleChange("store_logo_url", e.target.value)}
               variant="bordered"
               className="flex-1"
-              description="Logo yang akan ditampilkan di invoice online."
+              description="Logo yang akan ditampilkan di nota online."
             />
             {formData.store_logo_url && (
               <div className="w-16 h-16 shrink-0 rounded-lg border border-outline overflow-hidden bg-white">
@@ -144,7 +144,7 @@ export function Settings() {
             value={formData.store_maps_url}
             onChange={(e) => handleChange("store_maps_url", e.target.value)}
             variant="bordered"
-            description="Digunakan untuk generate QR Code di struk."
+            description="Digunakan untuk membuat kode QR di struk."
           />
         </div>
 
@@ -159,11 +159,11 @@ export function Settings() {
             value={formData.bank_account}
             onChange={(e) => handleChange("bank_account", e.target.value)}
             variant="bordered"
-            description="Informasi ini akan dikirim via WhatsApp untuk order yang belum dibayar."
+            description="Informasi ini akan dikirim via WhatsApp untuk pesanan yang belum dibayar."
           />
 
           <Textarea
-            label="Syarat & Ketentuan (Disclaimer)"
+            label="Syarat & Ketentuan"
             placeholder="Syarat 1|Syarat 2"
             value={formData.store_disclaimer}
             onChange={(e) => handleChange("store_disclaimer", e.target.value)}

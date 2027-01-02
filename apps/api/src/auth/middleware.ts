@@ -37,7 +37,7 @@ export async function requireAuth(
     });
 
     if (!result) {
-      res.status(401).json({ error: "Unauthorized" });
+      res.status(401).json({ error: "Sesi tidak valid. Silakan masuk terlebih dahulu." });
       return;
     }
 
@@ -45,7 +45,7 @@ export async function requireAuth(
     req.session = result.session as AuthRequest["session"];
     next();
   } catch {
-    res.status(401).json({ error: "Unauthorized" });
+    res.status(401).json({ error: "Sesi tidak valid. Silakan masuk terlebih dahulu." });
   }
 }
 
@@ -56,14 +56,14 @@ export async function requireAuth(
 export function requireRole(...roles: string[]) {
   return (req: AuthRequest, res: Response, next: NextFunction) => {
     if (!req.user) {
-      res.status(401).json({ error: "Unauthorized" });
+      res.status(401).json({ error: "Sesi tidak valid. Silakan masuk terlebih dahulu." });
       return;
     }
 
     if (!roles.includes(req.user.role)) {
       res.status(403).json({
-        error: "Forbidden",
-        message: `Required role: ${roles.join(" or ")}`,
+        error: "Akses ditolak",
+        message: `Peran yang dibutuhkan: ${roles.join(" atau ")}`,
       });
       return;
     }

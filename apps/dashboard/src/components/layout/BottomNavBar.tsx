@@ -13,10 +13,10 @@ interface BottomNavItem {
 }
 
 const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
-  { to: '/dashboard', icon: 'home', label: 'Home', roles: ['super_admin', 'admin'] },
-  { to: '/orders', icon: 'list_alt', label: 'Orders', roles: ['super_admin', 'admin', 'worker'] },
-  { to: '/customers', icon: 'people', label: 'Customers', roles: ['super_admin', 'admin'] },
-  { to: '/reports', icon: 'bar_chart', label: 'Stats', roles: ['super_admin', 'admin'] },
+  { to: '/dashboard', icon: 'home', label: 'Beranda', roles: ['super_admin', 'admin'] },
+  { to: '/orders', icon: 'list_alt', label: 'Pesanan', roles: ['super_admin', 'admin', 'worker'] },
+  { to: '/customers', icon: 'people', label: 'Pelanggan', roles: ['super_admin', 'admin'] },
+  { to: '/reports', icon: 'bar_chart', label: 'Laporan', roles: ['super_admin', 'admin'] },
 ];
 
 export function BottomNavBar() {

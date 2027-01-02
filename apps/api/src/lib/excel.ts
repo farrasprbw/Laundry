@@ -32,19 +32,19 @@ export async function generateExcelReport(data: ExportData): Promise<Buffer> {
   workbook.created = new Date();
 
   // ── Sheet 1: Orders ──
-  const ordersSheet = workbook.addWorksheet("Orders");
+  const ordersSheet = workbook.addWorksheet("Pesanan");
   ordersSheet.columns = [
     { header: "Invoice", key: "invoice", width: 18 },
     { header: "Tanggal", key: "tanggal", width: 14 },
-    { header: "Customer", key: "customer", width: 22 },
+    { header: "Pelanggan", key: "customer", width: 22 },
     { header: "Tier Pelanggan", key: "tier", width: 15 },
     { header: "Poin Pelanggan", key: "points", width: 15 },
-    { header: "Category", key: "category", width: 18 },
+    { header: "Kategori", key: "category", width: 18 },
     { header: "Diskon", key: "discount", width: 12 },
     { header: "Poin Dipakai", key: "pointsUsed", width: 15 },
     { header: "Poin Didapat", key: "pointsEarned", width: 15 },
     { header: "Total Akhir", key: "amount", width: 16 },
-    { header: "Payment Method", key: "paymentMethod", width: 18 },
+    { header: "Metode Pembayaran", key: "paymentMethod", width: 18 },
     { header: "Status Pembayaran", key: "paymentStatus", width: 20 },
   ];
 
@@ -77,12 +77,12 @@ export async function generateExcelReport(data: ExportData): Promise<Buffer> {
   }
 
   // ── Sheet 2: Expenses ──
-  const expensesSheet = workbook.addWorksheet("Expenses");
+  const expensesSheet = workbook.addWorksheet("Pengeluaran");
   expensesSheet.columns = [
-    { header: "Date", key: "date", width: 14 },
-    { header: "Category", key: "category", width: 18 },
-    { header: "Description", key: "description", width: 30 },
-    { header: "Amount (Rp)", key: "amount", width: 16 },
+    { header: "Tanggal", key: "date", width: 14 },
+    { header: "Kategori", key: "category", width: 18 },
+    { header: "Keterangan", key: "description", width: 30 },
+    { header: "Jumlah (Rp)", key: "amount", width: 16 },
   ];
 
   const expHeaderRow = expensesSheet.getRow(1);
@@ -103,10 +103,10 @@ export async function generateExcelReport(data: ExportData): Promise<Buffer> {
   }
 
   // ── Sheet 3: Summary ──
-  const summarySheet = workbook.addWorksheet("Summary");
+  const summarySheet = workbook.addWorksheet("Ringkasan");
   summarySheet.columns = [
-    { header: "Metric", key: "metric", width: 24 },
-    { header: "Amount (Rp)", key: "amount", width: 20 },
+    { header: "Item", key: "metric", width: 24 },
+    { header: "Jumlah (Rp)", key: "amount", width: 20 },
   ];
 
   const sumHeaderRow = summarySheet.getRow(1);
@@ -117,12 +117,12 @@ export async function generateExcelReport(data: ExportData): Promise<Buffer> {
     fgColor: { argb: "FF0058BE" },
   };
 
-  summarySheet.addRow({ metric: "Total Income", amount: data.totalIncome });
+  summarySheet.addRow({ metric: "Total Pemasukan", amount: data.totalIncome });
   summarySheet.addRow({
-    metric: "Total Expenses",
+    metric: "Total Pengeluaran",
     amount: data.totalExpenses,
   });
-  summarySheet.addRow({ metric: "Net Profit", amount: data.netProfit });
+  summarySheet.addRow({ metric: "Laba Bersih", amount: data.netProfit });
 
   // Format number columns
   const formatCurrency = '#,##0';

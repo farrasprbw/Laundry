@@ -37,7 +37,7 @@ export function QueryErrorState({
               </span>
             }
           >
-            Retry
+            Coba Lagi
           </Button>
         )}
       </div>
@@ -61,7 +61,7 @@ export function QueryErrorState({
         Pastikan koneksi internet Anda stabil dan server berjalan.
       </p>
       <p className="text-body-sm font-body-sm text-on-surface-variant/60 max-w-sm mb-5 font-mono">
-        {error?.message || "Network error"}
+        {error?.message || "Kesalahan jaringan"}
       </p>
       {onRetry && (
         <Button

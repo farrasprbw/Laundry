@@ -12,7 +12,7 @@ router.get("/stats", async (_req: AuthRequest, res: Response) => {
     const stats = await dashboardService.getStats();
     res.json(stats);
   } catch (err) {
-    res.status(500).json({ error: "Failed to get dashboard stats" });
+    res.status(500).json({ error: "Gagal memuat statistik dashboard" });
   }
 });
 
@@ -23,7 +23,7 @@ router.get("/recent-orders", async (req: AuthRequest, res: Response) => {
     const orders = await dashboardService.getRecentOrders(limit);
     res.json(orders);
   } catch (err) {
-    res.status(500).json({ error: "Failed to get recent orders" });
+    res.status(500).json({ error: "Gagal memuat pesanan terbaru" });
   }
 });
 
@@ -34,7 +34,7 @@ router.get("/financial-trend", async (req: AuthRequest, res: Response) => {
     const trend = await dashboardService.getFinancialTrend(days);
     res.json(trend);
   } catch (err) {
-    res.status(500).json({ error: "Failed to get financial trend" });
+    res.status(500).json({ error: "Gagal memuat tren keuangan" });
   }
 });
 
@@ -44,7 +44,7 @@ router.get("/analytics", async (_req: AuthRequest, res: Response) => {
     const analytics = await dashboardService.getAnalytics();
     res.json(analytics);
   } catch (err) {
-    res.status(500).json({ error: "Failed to get dashboard analytics" });
+    res.status(500).json({ error: "Gagal memuat analitik dashboard" });
   }
 });
 

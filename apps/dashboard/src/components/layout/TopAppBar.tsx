@@ -50,7 +50,7 @@ export function TopAppBar({ onMenuClick }: TopAppBarProps) {
           startContent={!isLoggingOut && <span className="material-symbols-outlined text-[20px]">logout</span>}
           className="font-bold text-label-md"
         >
-          <span className="hidden md:inline">{isLoggingOut ? 'Logging out...' : 'Logout'}</span>
+          <span className="hidden md:inline">{isLoggingOut ? 'Sedang keluar...' : 'Keluar'}</span>
         </Button>
       </div>
     </header>

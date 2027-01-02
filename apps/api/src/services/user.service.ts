@@ -74,7 +74,7 @@ export const userService = {
     branchId?: string | null;
   }) {
     if (!VALID_ROLES.includes(input.role)) {
-      throw new Error(`Invalid role: ${input.role}. Must be one of: ${VALID_ROLES.join(", ")}`);
+      throw new Error(`Peran tidak valid: ${input.role}. Pilihan yang tersedia: ${VALID_ROLES.join(", ")}`);
     }
 
     // Since email is required by better-auth base config, fallback to a dummy if missing
@@ -92,7 +92,7 @@ export const userService = {
     });
 
     if (!result?.user) {
-      throw new Error("Failed to create user");
+      throw new Error("Gagal membuat pengguna");
     }
 
     const userData = result.user as { username?: string; role?: string };
@@ -113,7 +113,7 @@ export const userService = {
    */
   async updateUserRole(id: string, role: UserRole) {
     if (!VALID_ROLES.includes(role)) {
-      throw new Error(`Invalid role: ${role}. Must be one of: ${VALID_ROLES.join(", ")}`);
+      throw new Error(`Peran tidak valid: ${role}. Pilihan yang tersedia: ${VALID_ROLES.join(", ")}`);
     }
 
     const [updated] = await db
